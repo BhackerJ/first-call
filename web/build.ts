@@ -40,7 +40,7 @@ const pageHtml = (agentic: boolean) => `<!doctype html><html lang="en" data-lang
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>${skin}</style>${agentic ? '<link rel="stylesheet" href="assistant.css">' : ""}</head><body class="v-map">
 <div id="map"></div>
-<div class="topl"><a class="wm" href="https://www.putroots.com/" aria-label="PutRoots"><img src="${wordmark}" alt="PutRoots"></a><div class="topr"><div class="qacct"><span class="chip" id="acct-chip" role="button" tabindex="0">Profile</span>${agentic ? '<button type="button" class="chip" id="assistant-open">AI agent</button>' : ""}</div></div></div>
+<div class="topl"><a class="wm" href="https://www.putroots.com/" aria-label="PutRoots"><img src="${wordmark}" alt="PutRoots"></a><div class="topr"><div class="qacct"><span class="chip" id="acct-chip" role="button" tabindex="0">Profile</span>${agentic ? '<button type="button" class="chip" id="assistant-open">AI agent</button><button type="button" class="chip" data-agentcosign-open hidden>Agent record<span data-agentcosign-count></span></button>' : ""}</div></div></div>
 <div class="rail" id="rail">
   <div class="rail-h saved-focus" style="padding:0;border:0"></div>
   <div class="rail-list" id="rail-list" style="padding-top:0"><div class="mvresth sv-h" style="padding:10px 4px"><b>${LISTINGS.length} listings to call</b><span class="mvrestn">· preview, nothing is dialed</span></div><div id="fc-results"></div></div>
@@ -52,7 +52,7 @@ ${agentic ? "" : `<script>${js}</script>`}
 <script defer src="vendor/leaflet.js"></script>
 <script defer src="vendor/maplibre-gl.js"></script>
 <script defer src="vendor/leaflet-maplibre-gl.js"></script>
-${agentic ? '<script type="module" src="client.js"></script>\n<script type="module" src="site.js"></script>' : ""}
+${agentic ? '<script type="module" src="client.js"></script>\n<script type="module" src="site.js"></script>\n<script type="module" src="https://agentcosign-buyer.first-call.workers.dev/agentcosign/embed.js"></script>' : ""}
 </body></html>`;
 for (const [dir, agentic] of [["dist", false], ["agentic", true]] as const) {
   mkdirSync(dir + "/vendor", { recursive: true });

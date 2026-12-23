@@ -64,6 +64,10 @@
 
 /* Narrower than the panel, a strip of map and the results rail: the panel opens from its chip. */
 #assistant-open{display:none;font-family:inherit;height:30px;padding:0 10px;border:1px solid transparent;background:transparent;font-size:13.5px;font-weight:600;color:var(--ink)}
+/* Opens the record of what the assistant did. It stays hidden until the recorder has loaded. */
+[data-agentcosign-open]{display:inline-flex;align-items:center;gap:5px;font-family:inherit;height:30px;padding:0 10px;border:1px solid transparent;background:transparent;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer}
+[data-agentcosign-open][hidden]{display:none}
+[data-agentcosign-count]{font-weight:500;color:var(--ink-soft)}
 @media(max-width:1100px){
   #assistant-open{display:inline-flex;align-items:center}
   #assistant.asst{display:none}
