@@ -64,26 +64,24 @@ The page's buttons and the assistant use the same code (`web/page.ts`), so neith
 The network runs in the visitor's browser. Its model calls go to this site's own endpoint (`src/assistant-proxy.ts`), which adds the key and pays, so visitors need no account. The endpoint:
 
 - stops at a total set by `ASSISTANT_BUDGET_USD`. It holds the most a call could cost before sending it, so simultaneous calls cannot pass the total together
-- keeps the total in `data/`, so a restart does not reset it
-- allows each visitor 150 model calls a day
+- keeps the total in one Cloudflare Durable Object, so a restart or a new deployment does not reset it
+- allows each visitor 150 model calls a day. It keeps their IP address with the count until the next day's first call
 - fixes the model, the reply length and the request size itself
 
 ## Deploy
 
-Run `bun src/site.ts` on a host that keeps running, behind HTTPS. Build with the public address, because the network's settings must name it in full:
+The site runs as a Cloudflare Worker (`src/worker.ts`, `wrangler.jsonc`). It uses only features on the free plan.
 
 ```bash
+bunx wrangler login
 SITE_ORIGIN=https://your.host bun run build:agentic
+bun run deploy
+bunx wrangler secret put ANTHROPIC_API_KEY
 ```
 
-| Variable | Use |
-|---|---|
-| `ANTHROPIC_API_KEY` | Pays for the assistant |
-| `ASSISTANT_BUDGET_USD` | Total the site will spend, default 5 |
-| `ASSISTANT_CALLS_PER_VISITOR` | Model calls per visitor per day, default 150 |
-| `ASSISTANT_DATA_DIR` | Where the running total is kept, default `data/` |
-| `HOST`, `PORT` | Default `127.0.0.1` and `8080` |
-| `CLIENT_IP_HEADER` | The header your proxy sets with the visitor's address. Leave it unset if nothing sets it, or visitors could fake it |
+`SITE_ORIGIN` is the site's public address, which the network's settings must name in full. On `workers.dev` it is `https://first-call.<your-subdomain>.workers.dev`. To work locally again, run `bun run build:agentic` without it.
+
+The spending total and the daily limit are `ASSISTANT_BUDGET_USD` and `ASSISTANT_CALLS_PER_VISITOR` in `wrangler.jsonc`.
 
 ## Test
 
@@ -96,7 +94,7 @@ No test calls a real model or places a call.
 
 ## Layout
 
-- `src/`: call rules, question planner, preview calls, phone server, assistant endpoint
+- `src/`: call rules, question planner, preview calls, phone server, assistant endpoint, Worker
 - `web/`: the page's source. `putroots-skin.css` is copied from Put Roots, so First Call looks like the product it belongs to
 - `agentic/`: the served site. `index.html`, `client.js`, `page.js`, `shared.js`, `vendor/`, `first_call.network.json`, `agent-mcp.json`, `.well-known/` and `bridge/` are built, so edit their sources instead
 

@@ -1,7 +1,4 @@
 import { afterEach, expect, spyOn, test } from "bun:test";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { createAssistantProxy, type ProxyOptions } from "../src/assistant-proxy";
 
 spyOn(console, "error").mockImplementation(() => {});
@@ -13,9 +10,9 @@ const end = (output: number, stop = "end_turn") => [{ type: "message_delta", del
 const words = (t: string) => [{ type: "content_block_start", index: 0, content_block: { type: "text", text: "" } }, { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: t } }, { type: "content_block_stop", index: 0 }];
 const reply = (body: string, status = 200) => new Response(body, { status, headers: { "Content-Type": status === 200 ? "text/event-stream" : "application/json" } });
 const hi = (input = 900, output = 100) => reply(sse(start(input), ...words("hi"), ...end(output)));
-const file = () => join(mkdtempSync(join(tmpdir(), "fc-")), "spend.json");
+const memory = (json?: string) => ({ load: () => json === undefined ? undefined : JSON.parse(json), save: (s: object) => { json = JSON.stringify(s); } });
 const make = (o: Partial<ProxyOptions> = {}, answer: () => Response | Promise<Response> = () => hi()) => createAssistantProxy({
-  apiKey: "site-secret", model: "claude-x", budgetUsd: 1, ledgerFile: file(), callsPerVisitorPerDay: 100, priceIn: 1, priceOut: 1,
+  apiKey: "site-secret", model: "claude-x", budgetUsd: 1, store: memory(), callsPerVisitorPerDay: 100, priceIn: 1, priceOut: 1,
   fetch: (async (url: any, init: any) => { sent.push({ url: String(url), init, body: JSON.parse(init.body) }); return answer(); }) as any, ...o,
 });
 const chunks = async (r: Response) => (await r.text()).split("\n\n").filter(x => x.startsWith("data: {")).map(x => JSON.parse(x.slice(6)));
@@ -125,13 +122,13 @@ test("each visitor has a daily limit, which resets the next day", async () => {
   expect(await s("a")).toBe(200);
 });
 
-test("the total survives a restart, and a damaged total stops the server", async () => {
-  const f = file();
-  await (await make({ ledgerFile: f }).handle(ask(), "a")).text();
-  expect(make({ ledgerFile: f }).spent()).toBeCloseTo(0.001, 9);
-  expect(JSON.parse(readFileSync(f, "utf8")).spentUsd).toBeCloseTo(0.001, 9);
-  writeFileSync(f, '{"spentUsd":null}');
-  expect(() => make({ ledgerFile: f })).toThrow("no valid spentUsd");
+test("the total and the daily limit survive a restart, and a damaged total stops the server", async () => {
+  const store = memory();
+  await (await make({ store, callsPerVisitorPerDay: 1 }).handle(ask(), "a")).text();
+  const again = make({ store, callsPerVisitorPerDay: 1 });
+  expect(again.spent()).toBeCloseTo(0.001, 9);
+  expect((await again.handle(ask(), "a")).status).toBe(429);
+  expect(() => make({ store: memory('{"spentUsd":null}') })).toThrow("no valid spentUsd");
 });
 
 test("without a key nothing is sent", async () => {

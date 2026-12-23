@@ -3,13 +3,15 @@
 // decided here: the model, the output length, the request size and the spending cap.
 // The agentic-web runtime speaks the OpenAI chat format, so requests and replies are translated.
 import Anthropic from "@anthropic-ai/sdk";
-import { readFileSync, renameSync, writeFileSync } from "node:fs";
+
+/** What must outlive a restart: the money spent, and today's calls per visitor. */
+export type SpendState = { spentUsd: number; day: string; calls: Record<string, number> };
 
 export type ProxyOptions = {
   apiKey: string;
   model: string;               // the one model this site pays for
-  budgetUsd: number;           // total for the life of the ledger file, not per day
-  ledgerFile: string;
+  budgetUsd: number;           // total for the life of the store, not per day
+  store: { load(): SpendState | undefined; save(state: SpendState): void };
   callsPerVisitorPerDay: number;
   priceIn: number;             // USD per million tokens
   priceOut: number;
@@ -22,24 +24,7 @@ const MAX_OUTPUT_TOKENS = 4_000;
 const TOOL_OVERHEAD_TOKENS = 1_000; // what the API adds to the prompt when tools are sent
 const OWN_KEY = "To keep going, add your own key in AI model settings.";
 
-/** Money spent so far, on disk, so a restart does not reset the cap. */
-class Ledger {
-  private spent: number;
-  constructor(private file: string) {
-    let text = '{"spentUsd":0}';
-    try { text = readFileSync(file, "utf8"); } catch (e: any) { if (e.code !== "ENOENT") throw e; }
-    this.spent = JSON.parse(text).spentUsd;
-    // An unreadable total must stop the server, not start again from zero.
-    if (!Number.isFinite(this.spent) || this.spent < 0) throw new Error(`${file} has no valid spentUsd`);
-    this.add(0); // fails now, not on the first visitor, if the file cannot be written
-  }
-  get total() { return this.spent; }
-  add(usd: number) {
-    this.spent = Math.max(0, this.spent + usd);
-    writeFileSync(this.file + ".tmp", JSON.stringify({ spentUsd: this.spent }));
-    renameSync(this.file + ".tmp", this.file);
-  }
-}
+const bytes = (text: string) => new TextEncoder().encode(text).length;
 
 // The runtime shows a plain-text error to the visitor as written.
 const refuse = (status: number, text: string) => new Response(text, { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
@@ -109,11 +94,13 @@ async function* toChatChunks(events: AsyncIterable<Anthropic.RawMessageStreamEve
 }
 
 export function createAssistantProxy(o: ProxyOptions) {
-  const ledger = new Ledger(o.ledgerFile);
+  const state: SpendState = o.store.load() ?? { spentUsd: 0, day: "", calls: {} };
+  // An unreadable total must stop the server, not start again from zero.
+  if (!Number.isFinite(state.spentUsd) || state.spentUsd < 0) throw new Error("the stored state has no valid spentUsd");
+  const spend = (usd: number) => { state.spentUsd = Math.max(0, state.spentUsd + usd); o.store.save(state); };
   // No automatic retries: each attempt may be billed, and only one is held for.
   const client = o.apiKey ? new Anthropic({ apiKey: o.apiKey, maxRetries: 0, ...(o.fetch ? { fetch: o.fetch } : {}) }) : null;
   const now = o.now ?? (() => new Date());
-  let day = "", calls = new Map<string, number>();
 
   async function handle(req: Request, visitor: string): Promise<Response> {
     if (req.method !== "POST") return refuse(405, "Use POST.");
@@ -121,7 +108,7 @@ export function createAssistantProxy(o: ProxyOptions) {
     if (!(req.headers.get("content-type") ?? "").startsWith("application/json")) return refuse(415, "Send JSON.");
     if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return refuse(413, "This chat is too long. Select New chat to start again.");
     const text = await req.text();
-    if (Buffer.byteLength(text) > MAX_BODY_BYTES) return refuse(413, "This chat is too long. Select New chat to start again.");
+    if (bytes(text) > MAX_BODY_BYTES) return refuse(413, "This chat is too long. Select New chat to start again.");
     let raw: any;
     try { raw = JSON.parse(text); } catch { return refuse(400, "That request is not valid JSON."); }
     if (raw?.model !== o.model) return refuse(400, `This site does not pay for that model. ${OWN_KEY}`);
@@ -130,16 +117,16 @@ export function createAssistantProxy(o: ProxyOptions) {
     if (!client) return refuse(503, `The free assistant is not set up here. ${OWN_KEY}`);
 
     const today = now().toISOString().slice(0, 10);
-    if (today !== day) { day = today; calls = new Map(); }
-    const used = calls.get(visitor) ?? 0;
+    if (today !== state.day) { state.day = today; state.calls = {}; }
+    const used = state.calls[visitor] ?? 0;
     if (used >= o.callsPerVisitorPerDay) return refuse(429, `You have used today's free messages. ${OWN_KEY}`);
 
     // Hold the most this call could cost before sending it, so calls in flight at the same time
     // cannot pass the cap together. A token is at least one byte, so bytes bound the input.
-    const hold = ((Buffer.byteLength(JSON.stringify(ask)) + TOOL_OVERHEAD_TOKENS) * o.priceIn + MAX_OUTPUT_TOKENS * o.priceOut) / 1e6;
-    if (ledger.total + hold > o.budgetUsd) return refuse(429, `This site's free allowance is used up. ${OWN_KEY}`);
-    ledger.add(hold);
-    calls.set(visitor, used + 1);
+    const hold = ((bytes(JSON.stringify(ask)) + TOOL_OVERHEAD_TOKENS) * o.priceIn + MAX_OUTPUT_TOKENS * o.priceOut) / 1e6;
+    if (state.spentUsd + hold > o.budgetUsd) return refuse(429, `This site's free allowance is used up. ${OWN_KEY}`);
+    state.calls[visitor] = used + 1;
+    spend(hold);
 
     let events;
     try {
@@ -147,11 +134,11 @@ export function createAssistantProxy(o: ProxyOptions) {
     } catch (e) {
       const status = e instanceof Anthropic.APIError ? e.status : undefined;
       console.error("assistant upstream", status, String(e).slice(0, 300));
-      if (status && status < 500) ledger.add(-hold); // refused, so not billed; anything else keeps the hold
+      if (status && status < 500) spend(-hold); // refused, so not billed; anything else keeps the hold
       return refuse(502, "The AI provider did not answer. Try again later, or add your own key in AI model settings.");
     }
     const noArgs = new Set((ask.tools ?? []).flatMap(t => "input_schema" in t && !Object.keys(t.input_schema.properties ?? {}).length ? [t.name] : []));
-    const chunks = toChatChunks(events, o.model, noArgs, (input, output) => ledger.add((input * o.priceIn + output * o.priceOut) / 1e6 - hold));
+    const chunks = toChatChunks(events, o.model, noArgs, (input, output) => spend((input * o.priceIn + output * o.priceOut) / 1e6 - hold));
     const encoder = new TextEncoder();
     // A reply cut short, by the visitor or the provider, never settles, so it keeps the full hold.
     return new Response(new ReadableStream({
@@ -163,5 +150,5 @@ export function createAssistantProxy(o: ProxyOptions) {
     }), { headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-store" } });
   }
 
-  return { handle, spent: () => ledger.total };
+  return { handle, spent: () => state.spentUsd };
 }

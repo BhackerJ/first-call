@@ -1,0 +1,19 @@
+{
+  "name": "first-call",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "agentic",
+    "binding": "ASSETS",
+    // Serve files under their exact names; the agentic-web files must not redirect.
+    "html_handling": "none"
+  },
+  "durable_objects": { "bindings": [{ "name": "ASSISTANT", "class_name": "Assistant" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Assistant"] }],
+  "vars": {
+    // The most this site will ever spend on the assistant, in USD. A total, not per day.
+    "ASSISTANT_BUDGET_USD": "5",
+    "ASSISTANT_CALLS_PER_VISITOR": "150"
+  },
+  "observability": { "enabled": true }
+}
