@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "first_call"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

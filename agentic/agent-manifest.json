@@ -1,0 +1,37 @@
+{
+  "brand": "First Call",
+  "networks": [
+    {
+      "name": "first_call",
+      "front_man": "first_call_assistant",
+      "hocon": "./first_call.network.json",
+      "description": "I help you get ready to call landlords when you have no U.S. credit.",
+      "tags": ["agentified-website"],
+      "sample_queries": [
+        "I have no U.S. credit. Which of these landlords could still work for me?",
+        "I have a co-signer now. Update my profile and tell me what the next call will ask.",
+        "Run the preview call for 88 Alder Avenue and tell me what could block me.",
+        "Call a real landlord for me and put down a deposit."
+      ]
+    }
+  ],
+  "llm_router": { "base_url": "http://127.0.0.1:8080/v1", "publisher_funded": true, "mock": false, "byok_router": "https://api.anthropic.com/v1" },
+  "allowed_peers": [],
+  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "Local agents and page-local actions only." },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1", "network": "first_call", "front_man": "first_call_assistant",
+    "available": false, "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": { "primary": "#1f6fb5" },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [{ "network": "first_call", "front_man": "first_call_assistant", "aliases": ["first_call", "first_call_assistant"], "url": "first_call" }],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": { "mode": "static", "self_contained_runtime": true, "browser_mock": false, "direct_byok": true, "direct_mcp_requires_cors": true, "public_mcp_facade": false },
+  "actions": {
+    "version": 1, "module": "./site-actions.js", "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["get_page_state", "update_renter_profile", "run_preview_call", "get_call_record"]
+  }
+}

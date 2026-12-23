@@ -1,0 +1,77 @@
+/* Dresses the agentic-web runtime's chat (.ns-*) in the Put Roots AI agent panel. The panel, header,
+   pills and receipt line are Put Roots classes from the page stylesheet; the values below are that
+   stylesheet's own (.msg, .inbar, .cfm), applied to markup the runtime writes. No new look here. */
+#agent-app{--ns-font:inherit;--ns-bg:var(--surface);--ns-fg:var(--ink);--ns-primary:var(--accent)!important;--ns-accent:var(--accent);--ns-border:var(--line);--ns-panelbg:var(--surface);--ns-msgbg:var(--surface-2);--ns-muted:var(--muted);
+  display:flex;flex-direction:column;flex:1 1 auto;min-height:0;font-family:inherit}
+#assistant.asst{position:fixed;left:16px;top:76px;bottom:16px;width:390px;max-height:none;display:flex;z-index:600;background:var(--surface);border:1px solid var(--line-soft);border-radius:16px;box-shadow:var(--sh-lg)}
+#assistant .ahead{display:flex;cursor:default;background:transparent}
+#assistant .ahead .x{margin-left:auto;display:none;cursor:pointer;color:var(--muted)}
+#assistant .onb{flex:none;padding:0 18px 6px;line-height:1.6}
+#assistant .onb .ex{font-family:inherit}
+#assistant>.onb-rcpt{flex:none;display:block;margin:0;padding:8px 18px 12px;line-height:1.5;border-top:1px solid var(--line-soft)}
+
+/* Chat */
+#agent-app [data-ns-slot="chat"]{flex:1 1 auto;min-height:0;display:flex}
+#agent-app [data-ns-slot="chat"]>.ns-chat{min-height:0;border:0;border-radius:0;background:transparent}
+#agent-app .ns-msgs{padding:16px 18px 6px;gap:15px}
+#agent-app .ns-msg{font-size:14.5px;line-height:1.6;overflow-wrap:break-word;max-width:97%}
+#agent-app .ns-msg.bot{background:var(--surface-2);padding:11px 15px;border-radius:4px 18px 18px 18px;box-shadow:0 1px 2px rgba(36,29,25,.04)}
+#agent-app .ns-msg.user{background:var(--accent-tint);color:var(--ink);padding:10px 15px;border-radius:18px 18px 4px 18px;max-width:86%;box-shadow:0 3px 12px rgba(31,111,181,.3)}
+#agent-app .ns-inputbar{order:2;gap:9px;align-items:center;padding:10px 15px 6px;border-top:0}
+#agent-app .ns-inputbar input{flex:1 1 0;border:1px solid var(--line);border-radius:16px;font:inherit;font-size:15px;padding:12px 15px;background:var(--bg);color:var(--ink);outline:none}
+#agent-app .ns-inputbar input:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px var(--accent-soft)}
+/* The panel's one primary button: the product's round blue send, Lucide "send". */
+#agent-app .ns-send{flex:none;width:40px;height:40px;padding:0;border-radius:999px;font-size:0;box-shadow:0 2px 6px rgba(31,111,181,.22);background:var(--accent) center/18px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a1 1 0 0 1 .556.556z'/%3E%3Cpath d='m21.854 2.147-10.94 10.939'/%3E%3C/svg%3E")}
+#agent-app .ns-send:disabled{background-color:var(--muted-soft);opacity:1}
+#agent-app #ns-newchat{border:0!important;padding:0 2px;font:500 12px/1 inherit;font-family:inherit;color:var(--muted)!important}
+#agent-app .ns-widget{border:1px solid var(--line);border-radius:14px}
+#agent-app .ns-w-choice{color:var(--ink);background:var(--surface);font:inherit}
+
+/* The runtime's status row: key badge and execution trace, kept because the visitor needs both. */
+#agent-app [data-ns-slot="header"]{flex:none;padding-bottom:2px}
+#agent-app .ns-header{flex-wrap:nowrap;gap:12px;border-bottom:0;padding:10px 18px 0}
+#agent-app .ns-title,#agent-app .ns-breadcrumb{display:none}
+#agent-app .ns-llmbadge{margin:0;padding:0;border:0;background:transparent;font:11px var(--mono);color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#agent-app .ns-devtoggle{margin-left:auto;flex:none;font-family:inherit;border:0;padding:0;font-size:0;background:transparent}
+#agent-app .ns-devtoggle::after{content:"Show trace";font-size:12px;color:var(--muted)}
+#agent-app .ns-devtoggle.on::after{content:"Hide trace"}
+#agent-app .ns-agents{display:none}
+#agent-app[data-dev="true"] [data-ns-slot="agents"]{flex:0 1 45%;min-height:0;overflow:auto;padding:0 18px 8px}
+
+/* AI model settings */
+#agent-app>details{flex:none;padding:0 18px;border-top:1px solid var(--line-soft);max-height:46%;overflow:auto}
+#agent-app>details[open]{flex-shrink:1}
+#agent-app>details>summary{padding:10px 0;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
+#agent-app .ns-settings-body{padding:0 0 12px;gap:10px;font-size:12.5px}
+#agent-app .ns-settings-body input,#agent-app .ns-settings-body select{border:1px solid var(--line);border-radius:10px;padding:8px 11px;font:inherit;font-size:13px;background:var(--surface);color:var(--ink)}
+#agent-app .ns-settings-body button{border-radius:999px;padding:7px 14px;font:inherit;font-size:12.5px;font-weight:600}
+#agent-app .ns-settings-body button[id^="ns-connect"]{background:transparent;border:1px solid var(--ink);color:var(--ink)}
+#agent-app .ns-key-help{background:var(--surface-2);border:0;border-radius:14px}
+#agent-app .ns-key-providers a{border-color:var(--line);border-radius:12px;color:var(--ink);background:var(--surface)}
+
+/* Confirm dialog (.cfm) */
+.assistant-review{max-width:400px;width:calc(100% - 40px);max-height:85vh;overflow:auto;box-sizing:border-box;background:var(--surface);color:var(--ink);border:1px solid var(--line-soft);border-radius:18px;box-shadow:var(--sh-lg);padding:20px 22px;font-family:inherit}
+.assistant-review::backdrop{background:rgba(36,29,25,.35);backdrop-filter:blur(2px)}
+.assistant-review h2{margin:0;font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:-.01em;outline:none}
+.assistant-review p{margin:8px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-soft)}
+.assistant-review dl{margin:12px 0 0;font-size:13.5px;line-height:1.55}
+.assistant-review dt{font-size:12px;color:var(--muted);margin-top:8px}
+.assistant-review dd{margin:0;overflow-wrap:anywhere}
+.assistant-review details{margin:12px 0 0;font-size:12px;color:var(--muted)}
+.assistant-review pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px var(--mono)}
+.assistant-review>button{float:right;margin:16px 0 0 10px;font:inherit;font-size:13.5px;font-weight:600;padding:8px 18px;border-radius:999px;cursor:pointer;background:var(--accent);border:1px solid var(--accent);color:#fff}
+.assistant-review>.assistant-decline{background:transparent;border-color:var(--line);color:var(--muted);font-weight:400}
+
+/* Narrower than the panel, a strip of map and the results rail: the panel opens from its chip. */
+#assistant-open{display:none;font-family:inherit;height:30px;padding:0 10px;border:1px solid transparent;background:transparent;font-size:13.5px;font-weight:600;color:var(--ink)}
+@media(max-width:1100px){
+  #assistant-open{display:inline-flex;align-items:center}
+  #assistant.asst{display:none}
+  body.asst-open #assistant.asst{display:flex;z-index:900}
+  #assistant .ahead .x{display:block}
+}
+@media(max-width:720px){
+  #assistant.asst{left:8px;right:8px;top:8px;bottom:8px;width:auto}
+  #agent-app .ns-inputbar input{font-size:16px}
+}
+#agent-app .ns-chat>details{padding:4px 18px!important;color:var(--muted)}

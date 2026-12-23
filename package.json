@@ -1,0 +1,25 @@
+{
+  "name": "first-call",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "bun test ./test",
+    "skin": "bun scripts/extract-skin.ts",
+    "build": "bun web/build.ts",
+    "build:agentic": "bun web/build.ts && node agentic/scripts/build_network.mjs agentic/first_call.hocon --manifest agentic/agent-manifest.json",
+    "test:agentic": "node --test \"agentic/tests/*.test.mjs\"",
+    "serve:agentic": "bun src/site.ts"
+  },
+  "devDependencies": {
+    "@maplibre/maplibre-gl-leaflet": "0.0.22",
+    "@types/bun": "latest",
+    "leaflet": "1.9.4",
+    "maplibre-gl": "4.7.1"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "zod": "^4.6.7"
+  }
+}
