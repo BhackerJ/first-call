@@ -13,7 +13,9 @@
   "vars": {
     // The most this site will ever spend on the assistant, in USD. A total, not per day.
     "ASSISTANT_BUDGET_USD": "5",
-    "ASSISTANT_CALLS_PER_VISITOR": "150"
+    "ASSISTANT_CALLS_PER_VISITOR": "150",
+    // The most preview calls this site will ever save to Meko. A total: the free plan's allowance never refills.
+    "MEMORY_CALLS_TOTAL": "300"
   },
   "observability": { "enabled": true }
 }

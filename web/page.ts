@@ -5,13 +5,17 @@ import { runCall } from "../src/call";
 import { planQuestions } from "../src/planner";
 import { RULES, checkCall } from "../src/rules";
 import { SCENARIOS } from "../src/scenarios";
+import type { PastCall, Recalled, Saved } from "../src/memory";
 import type { CallResult, Fact, RenterProfile } from "../src/types";
 import { view } from "./card";
 import { LISTINGS } from "./listings";
 
 export type Refusal = { ok: false; reason: string; field?: string };
 export type ProfileChange = Partial<{ moveInDate: string; hasUsCredit: boolean; hasCoSigner: boolean; documents: RenterProfile["incomeProofs"] }>;
-type Call = { r: CallResult; when: string };
+/** Whether a call was kept in the memory service, and what that service gave the call beforehand. */
+export type Memory = { state: "meko"; recalled: Recalled[]; ignored: number; saved: Saved } | { state: "off"; reason: string };
+type Call = { r: CallResult; when: string; memory: Memory };
+type Asked = { renterId?: string; listingId: string; profile: RenterProfile };
 
 const letter = (id: string) => String.fromCharCode(65 + LISTINGS.findIndex(l => l.id === id));
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -25,6 +29,11 @@ export class FirstCallPage {
   };
   readonly calls = new Map<string, Call>();
   private learned: Fact[] = []; // what earlier calls found; reorders the next call's questions
+  private running = new Set<string>();
+  renterId?: string; // names this renter in the memory service, once a call has been remembered
+  /** Set in the browser: has this site's server run the call with memory. Without it calls run here and are not remembered. */
+  remember?: (asked: Asked) => Promise<any>;
+  onStart = (_id: string) => {}; // a call is on its way
   now = () => new Date(); // tests pin this
   onCall = (_id: string) => {}; // the page draws the result here, whoever ran the call
 
@@ -49,24 +58,62 @@ export class FirstCallPage {
     const l = LISTINGS.find(x => x.id === id);
     if (!l) return { ok: false, reason: "There is no such listing on this page.", field: "listingId" } as Refusal;
     if (this.calls.has(id)) return { ok: false, reason: `${l.address} was already called. Open its call record instead.`, field: "listingId" } as Refusal;
+    if (this.running.has(id)) return { ok: false, reason: `${l.address} is being called right now.`, field: "listingId" } as Refusal;
     return { ok: true as const, listing: l, questions: this.nextQuestions() };
   }
 
-  runPreviewCall(id: string) {
+  async runPreviewCall(id: string) {
     const check = this.checkCall(id);
     if (!check.ok) return check;
-    const r = runCall(SCENARIOS.find(s => s.id === check.listing.scenario)!, this.renter, this.learned);
-    const when = this.now().toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-    this.calls.set(id, { r, when });
+    this.running.add(id);
+    this.onStart(id);
+    const here = (reason: string) => ({ r: runCall(SCENARIOS.find(s => s.id === check.listing.scenario)!, this.renter, this.learned), memory: { state: "off", reason } as Memory });
+    let done: { r: CallResult; memory: Memory };
+    if (!this.remember) done = here("This page has no memory service.");
+    else try {
+      const a = await this.remember({ renterId: this.renterId, listingId: id, profile: this.renter });
+      if (a?.ok && a.memory === "meko") {
+        this.renterId = a.renterId;
+        done = { r: a.result, memory: { state: "meko", recalled: a.recalled, ignored: a.ignored, saved: a.saved } };
+      } else done = here(typeof a?.reason === "string" ? a.reason : "The memory service did not answer.");
+    } catch { done = here("The memory service could not be reached."); }
+    this.running.delete(id);
+    this.keep(id, done.r, this.now(), done.memory);
+    return { ok: true as const, ...this.outcome(id), nextCallQuestions: this.nextQuestions() };
+  }
+
+  /** Puts back the calls the memory service holds for this renter, after a reload. */
+  restore(past: PastCall[]) {
+    for (const c of past) if (LISTINGS.some(l => l.id === c.result.listingId) && !this.calls.has(c.result.listingId))
+      this.keep(c.result.listingId, c.result, new Date(c.when.replace(" ", "T")), { state: "meko", recalled: c.recalled, ignored: c.ignored, saved: c.saved });
+  }
+
+  private keep(id: string, r: CallResult, at: Date, memory: Memory) {
+    this.calls.set(id, { r, when: at.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }), memory });
     this.learned.push(...r.facts);
     this.onCall(id);
-    return { ok: true as const, ...this.outcome(id), nextCallQuestions: this.nextQuestions() };
   }
 
   callRecord(id: string) {
     const c = this.calls.get(id);
     if (!c) return { ok: false, reason: "That listing has not been called yet.", field: "listingId" } as Refusal;
-    return { ok: true as const, ...this.outcome(id), when: c.when, transcript: c.r.transcript.map(t => ({ ...t })), rules: this.rules(id) };
+    return { ok: true as const, ...this.outcome(id), when: c.when, transcript: c.r.transcript.map(t => ({ ...t })), rules: this.rules(id), memory: this.memory(id) };
+  }
+
+  /** What the memory service gave this call and kept from it, in words the record and the assistant both use. */
+  memory(id: string) {
+    const { r, memory } = this.calls.get(id)!;
+    if (memory.state === "off") return { remembered: false as const, reason: memory.reason };
+    const blockers = memory.recalled.filter(f => f.blocks);
+    return {
+      remembered: true as const, service: "Meko",
+      recalledBeforeCall: memory.recalled.map(f => ({ memoryId: f.memoryId, from: f.address, topic: f.topic, summary: f.summary, landlordSaid: f.quote, couldBlockRenter: f.blocks })),
+      ignoredWithoutQuote: memory.ignored,
+      effect: blockers.length
+        ? `Asked about ${[...new Set(blockers.map(f => f.topic))].join(" and ")} right after availability, because an earlier call found it could block this renter.`
+        : memory.recalled.length ? "Kept the usual question order: nothing recalled blocks this renter." : "First remembered call: there was nothing to recall.",
+      saved: { facts: r.facts.length, memoryIds: memory.saved.memoryIds, turnId: memory.saved.messageId, reportSha256: memory.saved.reportHash },
+    };
   }
 
   /** Each rule every call must follow, and whether this call kept it. */

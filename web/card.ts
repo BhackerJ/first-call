@@ -32,11 +32,12 @@ export function view(r: CallResult): View {
 
 const CHEVRON = '<span class="mvcar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;stroke-width:1.5;opacity:1"><path d="m6 9 6 6 6-6"/></svg></span>';
 
-export function callCardHtml(r: CallResult, when: string): string {
+/** `note` says whether the call was remembered; it joins the receipt line. */
+export function callCardHtml(r: CallResult, when: string, note = ""): string {
   const v = view(r);
   const id = esc(r.listingId);
   const head = `<div class="mvhome"><div class="mvhead">${PHONE}<b>${esc(r.address)}</b></div></div>`;
-  const receipt = `<div class="mvsrc">call · ${esc(when)} · ${r.transcript.length} turns</div>`;
+  const receipt = `<div class="mvsrc">call · ${esc(when)} · ${r.transcript.length} turns${note ? " · " + esc(note) : ""}</div>`;
   // Ball in the landlord's court: a grey short row, never the hero (same as the product's "waiting on them").
   if (v.short)
     return `<div class="mvcard" data-pin="${id}" style="margin:0 0 8px">${head}<div class="mvrow mvwait" data-t="${id}"><div class="mvrh" data-mvtg="${id}"><span class="mvst">${v.word}</span><span class="mvt">${esc(v.line)}</span><span class="mvdue"></span>${CHEVRON}</div></div>${receipt}</div>`;

@@ -3,11 +3,17 @@
 // for them are in agentic/_headers.
 import network from "../agentic/first_call.network.json";
 import { createAssistantProxy, type SpendState } from "./assistant-proxy";
+import { createCallsApi } from "./calls-api";
+import { Meko } from "./meko";
+import { CallMemory } from "./memory";
 
 type Env = {
   ANTHROPIC_API_KEY?: string;
   ASSISTANT_BUDGET_USD: string;
   ASSISTANT_CALLS_PER_VISITOR: string;
+  MEKO_API_KEY?: string;
+  MEKO_DATAPACK_ID?: string;
+  MEMORY_CALLS_TOTAL: string;
   ASSETS: { fetch(url: URL): Promise<Response> };
   ASSISTANT: { getByName(name: string): { fetch(req: Request): Promise<Response> } };
 };
@@ -19,11 +25,17 @@ const num = (name: string, value: string) => {
   return v;
 };
 
-/** The one object every assistant call goes through, so the total is counted in a single place.
+/** The one object every assistant call and remembered call goes through, so each total is counted in a single place.
     Cloudflare sends nothing out of it until its writes are stored, so a hold is saved before it is spent. */
 export class Assistant {
   private proxy;
+  private calls;
   constructor(ctx: { storage: Storage }, env: Env) {
+    this.calls = createCallsApi({
+      memory: env.MEKO_API_KEY ? new CallMemory(new Meko({ apiKey: env.MEKO_API_KEY, datapackId: env.MEKO_DATAPACK_ID ?? "" })) : null,
+      totalCalls: num("MEMORY_CALLS_TOTAL", env.MEMORY_CALLS_TOTAL),
+      store: { load: () => ctx.storage.kv.get<number>("memory-calls"), save: n => ctx.storage.kv.put("memory-calls", n) },
+    });
     this.proxy = createAssistantProxy({
       apiKey: env.ANTHROPIC_API_KEY ?? "",
       model: network.llm_config.model_name,
@@ -34,6 +46,7 @@ export class Assistant {
     });
   }
   fetch(req: Request) {
+    if (new URL(req.url).pathname === "/api/calls") return this.calls.handle(req);
     return this.proxy.handle(req, req.headers.get("CF-Connecting-IP") ?? "unknown"); // set by Cloudflare, not by the visitor
   }
 }
@@ -42,7 +55,7 @@ export class Assistant {
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
-    if (url.pathname === "/v1/chat/completions") return env.ASSISTANT.getByName("total").fetch(req);
+    if (url.pathname === "/v1/chat/completions" || url.pathname === "/api/calls") return env.ASSISTANT.getByName("total").fetch(req);
     if (url.pathname === "/") return env.ASSETS.fetch(new URL("/index.html", url));
     return new Response("Not found", { status: 404 });
   },

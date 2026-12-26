@@ -2,7 +2,7 @@
 import type { RenterProfile } from "../src/types";
 import { callCardHtml, esc, listingCardHtml } from "./card";
 import { LISTINGS } from "./listings";
-import { page } from "./page";
+import { page, type Memory } from "./page";
 import mapStyle from "./map-style.json"; // copy of https://tiles.openfreemap.org/styles/liberty
 
 declare const L: any; // Leaflet, loaded from the page
@@ -31,16 +31,23 @@ const tel = (d: string) => `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
 
 function fcCall(el: HTMLElement) {
   const l = LISTINGS.find(x => x.id === el.dataset.u)!;
-  if (page.calls.has(l.id)) return false;
+  if (!page.checkCall(l.id).ok) return false;
   uiConfirm("Let the AI make this call for you?",
     `Calls ${tel(l.phone)} about \u201C${l.address}\u201D in English, says it's an AI calling for a renter, asks: still available · tour · requirements. Free.\n\nPreview mode \u2014 nothing is dialed. A scripted landlord answers.`,
     "Run the preview", yes => { if (yes) page.runPreviewCall(l.id); });
   return false;
 }
 
-// Runs after every call, whether a button or the assistant started it.
+// Calls run on this site's server, which keeps them in Meko and gives each call what earlier ones found.
+const RENTER_KEY = "first-call-renter";
+if (location.protocol.startsWith("http")) page.remember = async asked => (await fetch("/api/calls", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(asked) })).json();
+const memoryLine = (m: Memory) => m.state === "off" ? "not remembered" : m.recalled.length ? `remembered · ${m.recalled.length} facts recalled` : "remembered";
+page.onStart = id => { document.querySelector<HTMLElement>(`.rc .act[data-u="${id}"]`)!.lastChild!.textContent = "Calling\u2026"; };
+
+// Runs after every call, whether a button or the assistant started it, and for calls read back from memory.
 page.onCall = id => {
-  const { r, when } = page.calls.get(id)!;
+  const { r, when, memory } = page.calls.get(id)!;
+  if (page.renterId) localStorage.setItem(RENTER_KEY, page.renterId);
   const el = document.querySelector<HTMLElement>(`.rc .act[data-u="${id}"]`)!;
   el.classList.replace("prim", "done");
   el.textContent = "Called";
@@ -48,7 +55,7 @@ page.onCall = id => {
   note.className = "callnote";
   note.innerHTML = "Preview mode: <b>no call was placed</b>.";
   el.parentNode!.appendChild(note);
-  $("fc-results").insertAdjacentHTML("afterbegin", callCardHtml(r, when));
+  $("fc-results").insertAdjacentHTML("afterbegin", callCardHtml(r, when, memoryLine(memory)));
   $("rail-list").scrollTo({ top: 0, behavior: "smooth" });
 };
 
@@ -57,7 +64,6 @@ function fcLog(id: string) {
   const x = page.calls.get(id);
   if (!x) return false;
   const { r, when } = x;
-  const label = (t: string) => `<div style="font-size:12px;color:var(--muted);margin:14px 0 4px">${esc(t)}</div>`;
   // The product's chat bubbles: the AI speaks for the renter, so its lines sit on the renter's side.
   const turns = `<div>${r.transcript.map(t => {
     const taken = t.who === "landlord" ? r.facts.filter(f => f.quote === t.text) : [];
@@ -66,9 +72,39 @@ function fcLog(id: string) {
   }).join("")}</div>`;
   const rules = page.rules(id).map(x => `<div class="arow"><span>${esc(x.rule)}</span><b>${x.held ? "held" : "broken"}</b></div>`).join("");
   $("fclog-title").textContent = r.address;
-  $("fclog-body").innerHTML = label(`${when} · preview, scripted landlord`) + turns + label("Rules checked on this call") + rules;
+  $("fclog-body").innerHTML = label(`${when} · preview, scripted landlord`) + turns + label("Memory used on this call") + memoryHtml(id) + label("Rules checked on this call") + rules;
   $("fclog").classList.add("open");
   return false;
+}
+
+const label = (t: string) => `<div style="font-size:12px;color:var(--muted);margin:14px 0 4px">${esc(t)}</div>`;
+const arow = (k: string, v: string) => `<div class="arow"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+
+// What Meko gave this call before it started and what it kept afterwards. Each recalled fact that
+// changed the question order is shown with the landlord's words and the id of the memory it came from.
+function memoryHtml(id: string) {
+  const m = page.memory(id);
+  if (!m.remembered) return `<div class="callnote">Not remembered. ${esc(m.reason)} This call ran in your browser only.</div>`;
+  const used = m.recalledBeforeCall.filter(f => f.couldBlockRenter);
+  const facts = used.length ? `<div class="mvrules-out mvsrc">${used.map(f =>
+    `<div class="mvrule"><b>${esc(f.topic)}</b>: ${esc(f.summary)} (${esc(f.from)})<div class="mvrulesrc">${esc(f.landlordSaid)}</div><div class="mvrulesrc">memory ${esc(f.memoryId)}</div></div>`).join("")}</div>` : "";
+  return `<div class="callnote">${esc(m.effect)}</div>` + facts
+    + arow("Recalled from Meko before the call", `${m.recalledBeforeCall.length} facts`)
+    + (m.ignoredWithoutQuote ? arow("Ignored: no landlord quote", String(m.ignoredWithoutQuote)) : "")
+    + arow("Saved to Meko after the call", `${m.saved.facts} facts`)
+    + arow("Decision trace", `turn ${m.saved.turnId.slice(0, 8)}`)
+    + arow("Report", `sha256 ${m.saved.reportSha256.slice(0, 8)}`);
+}
+
+// Every remembered call in order, with the reason for its question order: the audit trail of this renter.
+function fcMemory() {
+  const ids = [...page.calls.keys()];
+  $("fclog-title").textContent = "Memory";
+  $("fclog-body").innerHTML = ids.length
+    ? label(page.renterId ? `Kept in Meko · renter ${page.renterId.slice(0, 8)}` : "Nothing is kept in Meko yet")
+      + ids.map(id => { const c = page.calls.get(id)!; return label(`${c.r.address} · ${c.when}`) + memoryHtml(id); }).join("")
+    : `<div class="callnote">No calls yet. After a call, what the landlord said is kept in Meko, and the next call starts from it.</div>`;
+  $("fclog").classList.add("open");
 }
 
 // What the AI may tell a landlord about the renter, in the product's profile-form parts.
@@ -114,8 +150,14 @@ function fcMore(b: HTMLElement) {
 }
 
 Object.assign(window, { fcCall, fcLog, fcMore });
+$("memory-chip").onclick = fcMemory;
 const letter = (i: number) => String.fromCharCode(65 + i);
 $("rail-list").insertAdjacentHTML("beforeend", LISTINGS.map((l, i) => listingCardHtml(l, letter(i))).join(""));
+// A returning renter: read their calls back from Meko, so a reload loses nothing.
+const known = page.remember && localStorage.getItem(RENTER_KEY);
+if (known && /^[0-9a-f]{32}$/.test(known)) fetch(`/api/calls?renter=${known}`).then(r => r.json()).then(a => {
+  if (a?.ok && !page.renterId) { page.renterId = known; page.restore(a.calls); }
+}).catch(() => {});
 $("fclog-x").onclick = () => $("fclog").classList.remove("open");
 document.addEventListener("keydown", e => { if (e.key === "Escape") for (const id of ["fclog", "fcprof"]) $(id).classList.remove("open"); });
 

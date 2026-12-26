@@ -28,14 +28,14 @@ export function registerActions(actions) {
   });
   actions.register({
     name: "run_preview_call",
-    description: "Run one preview call to a listing's scripted landlord with the renter's profile. No phone is dialed. Call it only when the visitor asks for that listing's call, one listing at a time. The browser asks the visitor to confirm. Each listing can be called once. Returns what the landlord said, with quotes, and the next call's questions.",
+    description: "Run one preview call to a listing's scripted landlord with the renter's profile. No phone is dialed. Call it only when the visitor asks for that listing's call, one listing at a time. The browser asks the visitor to confirm. Each listing can be called once. The call is kept in the site's memory service, and starts from what earlier calls found. Returns what the landlord said, with quotes, and the next call's questions.",
     effect: "irreversible",
     inputSchema: object({ listingId }, ["listingId"]),
     execute: args => page.runPreviewCall(args.listingId),
   });
   actions.register({
     name: "get_call_record",
-    description: "Read one finished call word for word: every line, why the AI said it, and whether each calling rule was kept. Changes nothing. Call it when the visitor asks how a call went, why the AI said something, or for exact wording.",
+    description: "Read one finished call word for word: every line, why the AI said it, whether each calling rule was kept, and what memory of earlier calls it used and saved. Changes nothing. Call it when the visitor asks how a call went, why the AI said something, or for exact wording.",
     effect: "read",
     inputSchema: object({ listingId }, ["listingId"]),
     execute: args => page.callRecord(args.listingId),
