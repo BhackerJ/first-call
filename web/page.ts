@@ -5,7 +5,7 @@ import { runCall } from "../src/call";
 import { planQuestions } from "../src/planner";
 import { RULES, checkCall } from "../src/rules";
 import { SCENARIOS } from "../src/scenarios";
-import type { PastCall, Recalled, Saved } from "../src/memory";
+import type { Lesson, PastCall, Recalled, Saved } from "../src/memory";
 import type { CallResult, Fact, RenterProfile } from "../src/types";
 import { view } from "./card";
 import { LISTINGS } from "./listings";
@@ -13,7 +13,7 @@ import { LISTINGS } from "./listings";
 export type Refusal = { ok: false; reason: string; field?: string };
 export type ProfileChange = Partial<{ moveInDate: string; hasUsCredit: boolean; hasCoSigner: boolean; documents: RenterProfile["incomeProofs"] }>;
 /** Whether a call was kept in the memory service, and what that service gave the call beforehand. */
-export type Memory = { state: "meko"; recalled: Recalled[]; ignored: number; saved: Saved } | { state: "off"; reason: string };
+export type Memory = { state: "meko"; recalled: Recalled[]; ignored: number; lessons: Lesson[]; learned: Lesson[]; saved: Saved } | { state: "off"; reason: string };
 type Call = { r: CallResult; when: string; memory: Memory };
 type Asked = { renterId?: string; listingId: string; profile: RenterProfile };
 
@@ -33,6 +33,8 @@ export class FirstCallPage {
   renterId?: string; // names this renter in the memory service, once a call has been remembered
   /** Set in the browser: has this site's server run the call with memory. Without it calls run here and are not remembered. */
   remember?: (asked: Asked) => Promise<any>;
+  /** Set in the browser: asks the memory service a question for this renter. */
+  lookUp?: (renterId: string, question: string) => Promise<any>;
   onStart = (_id: string) => {}; // a call is on its way
   now = () => new Date(); // tests pin this
   onCall = (_id: string) => {}; // the page draws the result here, whoever ran the call
@@ -74,7 +76,7 @@ export class FirstCallPage {
       const a = await this.remember({ renterId: this.renterId, listingId: id, profile: this.renter });
       if (a?.ok && a.memory === "meko") {
         this.renterId = a.renterId;
-        done = { r: a.result, memory: { state: "meko", recalled: a.recalled, ignored: a.ignored, saved: a.saved } };
+        done = { r: a.result, memory: { state: "meko", recalled: a.recalled, ignored: a.ignored, lessons: a.lessons ?? [], learned: a.learned ?? [], saved: a.saved } };
       } else done = here(typeof a?.reason === "string" ? a.reason : "The memory service did not answer.");
     } catch { done = here("The memory service could not be reached."); }
     this.running.delete(id);
@@ -85,7 +87,7 @@ export class FirstCallPage {
   /** Puts back the calls the memory service holds for this renter, after a reload. */
   restore(past: PastCall[]) {
     for (const c of past) if (LISTINGS.some(l => l.id === c.result.listingId) && !this.calls.has(c.result.listingId))
-      this.keep(c.result.listingId, c.result, new Date(c.when.replace(" ", "T")), { state: "meko", recalled: c.recalled, ignored: c.ignored, saved: c.saved });
+      this.keep(c.result.listingId, c.result, new Date(c.when.replace(" ", "T")), { state: "meko", recalled: c.recalled, ignored: c.ignored, lessons: c.lessons, learned: c.learned, saved: c.saved });
   }
 
   private keep(id: string, r: CallResult, at: Date, memory: Memory) {
@@ -105,15 +107,34 @@ export class FirstCallPage {
     const { r, memory } = this.calls.get(id)!;
     if (memory.state === "off") return { remembered: false as const, reason: memory.reason };
     const blockers = memory.recalled.filter(f => f.blocks);
+    const own = [...new Set(blockers.map(f => f.topic))], shared = memory.lessons.filter(l => !own.includes(l.topic));
+    const lesson = (l: Lesson) => ({ lessonId: l.lessonId, topic: l.topic, forRentersWith: l.trait, learned: l.learned, landlordsSaid: l.evidence.map(e => ({ at: e.address, quote: e.quote, memoryId: e.memoryId })) });
     return {
       remembered: true as const, service: "Meko",
       recalledBeforeCall: memory.recalled.map(f => ({ memoryId: f.memoryId, from: f.address, topic: f.topic, summary: f.summary, landlordSaid: f.quote, couldBlockRenter: f.blocks })),
       ignoredWithoutQuote: memory.ignored,
-      effect: blockers.length
-        ? `Asked about ${[...new Set(blockers.map(f => f.topic))].join(" and ")} right after availability, because an earlier call found it could block this renter.`
-        : memory.recalled.length ? "Kept the usual question order: nothing recalled blocks this renter." : "First remembered call: there was nothing to recall.",
+      sharedLessonsUsed: memory.lessons.map(lesson),
+      sharedLessonsLearnedFromThisCall: memory.learned.map(lesson),
+      effect: [
+        own.length ? `Asked about ${own.join(" and ")} right after availability, because an earlier call found it could block this renter.` : "",
+        shared.length ? `Asked about ${shared.map(l => l.topic).join(" and ")} early, because landlords told other renters with the same qualifications it could block them.` : "",
+      ].filter(Boolean).join(" ") || (memory.recalled.length ? "Kept the usual question order: nothing recalled blocks this renter." : "Kept the usual question order: there was nothing to recall and no shared lesson yet."),
       saved: { facts: r.facts.length, memoryIds: memory.saved.memoryIds, turnId: memory.saved.messageId, reportSha256: memory.saved.reportHash },
     };
+  }
+
+  /** Asks the memory service a question: this renter's quoted facts, and the shared lessons and calling rules. */
+  async searchMemory(question: string) {
+    if (!this.lookUp || !this.renterId) return { ok: false, reason: "Nothing is remembered for this renter yet. Run a preview call first." } as Refusal;
+    try {
+      const a = await this.lookUp(this.renterId, question);
+      if (!a?.ok) return { ok: false, reason: typeof a?.reason === "string" ? a.reason : "The memory service did not answer." } as Refusal;
+      return {
+        ok: true as const, service: "Meko",
+        thisRentersCalls: (a.facts as Recalled[]).map(f => ({ memoryId: f.memoryId, from: f.address, topic: f.topic, summary: f.summary, landlordSaid: f.quote, couldBlockRenter: f.blocks })),
+        sharedKnowledge: a.knowledge as Array<{ kind: string; id: string; text: string }>,
+      };
+    } catch { return { ok: false, reason: "The memory service could not be reached." } as Refusal; }
   }
 
   /** Each rule every call must follow, and whether this call kept it. */

@@ -1,1 +1,1 @@
-import{a,t}from"./shared.js";export{a as LISTINGS,t as page};
+import{n,t}from"./shared.js";export{n as LISTINGS,t as page};

@@ -14,6 +14,7 @@ type Env = {
   MEKO_API_KEY?: string;
   MEKO_DATAPACK_ID?: string;
   MEMORY_CALLS_TOTAL: string;
+  MEMORY_SEARCHES_TOTAL: string;
   ASSETS: { fetch(url: URL): Promise<Response> };
   ASSISTANT: { getByName(name: string): { fetch(req: Request): Promise<Response> } };
 };
@@ -32,9 +33,11 @@ export class Assistant {
   private calls;
   constructor(ctx: { storage: Storage }, env: Env) {
     this.calls = createCallsApi({
-      memory: env.MEKO_API_KEY ? new CallMemory(new Meko({ apiKey: env.MEKO_API_KEY, datapackId: env.MEKO_DATAPACK_ID ?? "" })) : null,
+      // Lessons live in one datapack's knowledge base, so memory is on only when that datapack is named.
+      memory: env.MEKO_API_KEY && env.MEKO_DATAPACK_ID ? new CallMemory(new Meko({ apiKey: env.MEKO_API_KEY, datapackId: env.MEKO_DATAPACK_ID })) : null,
       totalCalls: num("MEMORY_CALLS_TOTAL", env.MEMORY_CALLS_TOTAL),
-      store: { load: () => ctx.storage.kv.get<number>("memory-calls"), save: n => ctx.storage.kv.put("memory-calls", n) },
+      totalSearches: num("MEMORY_SEARCHES_TOTAL", env.MEMORY_SEARCHES_TOTAL),
+      store: { load: key => ctx.storage.kv.get<number>(`memory-${key}`), save: (key, n) => ctx.storage.kv.put(`memory-${key}`, n) },
     });
     this.proxy = createAssistantProxy({
       apiKey: env.ANTHROPIC_API_KEY ?? "",
@@ -46,7 +49,7 @@ export class Assistant {
     });
   }
   fetch(req: Request) {
-    if (new URL(req.url).pathname === "/api/calls") return this.calls.handle(req);
+    if (new URL(req.url).pathname.startsWith("/api/")) return this.calls.handle(req);
     return this.proxy.handle(req, req.headers.get("CF-Connecting-IP") ?? "unknown"); // set by Cloudflare, not by the visitor
   }
 }
@@ -55,7 +58,7 @@ export class Assistant {
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
-    if (url.pathname === "/v1/chat/completions" || url.pathname === "/api/calls") return env.ASSISTANT.getByName("total").fetch(req);
+    if (url.pathname === "/v1/chat/completions" || url.pathname === "/api/calls" || url.pathname === "/api/memory") return env.ASSISTANT.getByName("total").fetch(req);
     if (url.pathname === "/") return env.ASSETS.fetch(new URL("/index.html", url));
     return new Response("Not found", { status: 404 });
   },

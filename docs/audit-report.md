@@ -1,153 +1,175 @@
 # Audit report: one renter, 13 calls
 
-Built from Meko. Renter conversation `83662d47ec6808c27d5c2bac874728a5`. 13 decisions read back; 13 calls were made.
+Built from Meko. Renter conversation `f903b3891217f5dce017bd0d964753bb`. 13 decisions read back; 13 calls were made.
 
 Each decision is the order of questions on one call. The reason and the plan are the turn's own `reasoning` and `plan` fields; the memories are the ones recalled before that call.
+
+A shared lesson is written when two different landlords have told renters with the same qualifications that a topic could block them. It is then in the knowledge base for every such renter.
 
 All listings are invented and every landlord is scripted. Nothing was dialed.
 
 ## 1. 412 Fern Street
-- Turn `f2ea6f84d1d7411e3b5acd6f422bea8f`, 2026-12-26 04:42:37 UTC. Outcome: answered.
+- Turn `b125aa62350dd270757eff9264ceac46`, 2026-12-26 05:10:10 UTC. Outcome: answered.
 - Decision: Ask about availability; Ask about income; Ask about credit; Ask about guarantor.
-- Reason: Kept the usual question order: this is the renter's first call, so there was nothing to recall.
+- Reason: Kept the usual question order: nothing was recalled from this renter's earlier calls, and there is no shared lesson yet for renters with no U.S. credit history and no guarantor.
 - Recalled before the call: 0 facts.
-- Saved after the call: 5 facts, report sha256 `be84d9ef96d35d92`.
+- Saved after the call: 5 facts, report sha256 `b6c50bdd18dfca40`.
 - Calling rules: all kept.
 
 ## 2. 88 Alder Avenue
-- Turn `39b73066ce3ae595831578fa20234f75`, 2026-12-26 04:42:44 UTC. Outcome: answered.
+- Turn `c7d63825c3640150adc37929118e581b`, 2026-12-26 05:10:18 UTC. Outcome: answered.
 - Decision: Ask about availability; Ask about income; Ask about credit; Ask about guarantor.
-- Reason: Kept the usual question order: none of the 5 facts recalled from earlier calls blocks this renter.
-- Recalled before the call: 5 facts.
-- Saved after the call: 5 facts, report sha256 `1e8f945a055a3f3b`.
+- Reason: Kept the usual question order: none of the 5 facts recalled from earlier calls blocks this renter, and no shared lesson applies.
+- Recalled before the call: 5 facts, 1 ignored for having no landlord quote.
+- Saved after the call: 5 facts, report sha256 `202b9af9ad6f3db0`.
 - Calling rules: all kept.
 
 ## 3. 5 Juniper Court
-- Turn `b35a53ac32b860bcb2c7f36cdaccf083`, 2026-12-26 04:42:51 UTC. Outcome: answered.
+- Turn `c89ba17d9be734a9a96a10c7ab1df452`, 2026-12-26 05:10:26 UTC. Outcome: answered.
 - Decision: Ask about availability; Ask about credit (moved up); Ask about guarantor (moved up); Ask about income.
-- Reason: Asked about credit and guarantor right after availability, because earlier calls found it could block this renter: 88 Alder Avenue said "Without history we need a guarantor who lives in California." (memory e3f6987b-4c42-4a6a-a5a3-e6ecf67250e5); 88 Alder Avenue said "Yes, a guarantor is required in that case, no exceptions." (memory 5c8f73e8-ec18-4b4f-aa2e-f588365447d3).
-- Recalled before the call: 10 facts.
-  - `e3f6987b-4c42-4a6a-a5a3-e6ecf67250e5` 88 Alder Avenue, credit: "Without history we need a guarantor who lives in California."
-  - `5c8f73e8-ec18-4b4f-aa2e-f588365447d3` 88 Alder Avenue, guarantor: "Yes, a guarantor is required in that case, no exceptions."
-- Saved after the call: 6 facts, report sha256 `17eaecae4464fc8e`.
+- Reason: Asked about credit and guarantor right after availability, because earlier calls found it could block this renter: 88 Alder Avenue said "Without history we need a guarantor who lives in California." (memory e6a056f2-0b1a-4599-a6bc-8751aecce56d); 88 Alder Avenue said "Yes, a guarantor is required in that case, no exceptions." (memory c1d7afbf-631e-4f0a-bf1f-df7f09454599).
+- Recalled before the call: 10 facts, 2 ignored for having no landlord quote.
+  - `e6a056f2-0b1a-4599-a6bc-8751aecce56d` 88 Alder Avenue, credit: "Without history we need a guarantor who lives in California."
+  - `c1d7afbf-631e-4f0a-bf1f-df7f09454599` 88 Alder Avenue, guarantor: "Yes, a guarantor is required in that case, no exceptions."
+- Saved after the call: 6 facts, report sha256 `8b4b89eb1a46e15e`.
 - Calling rules: all kept.
 
 ## 4. 230 Cedar Lane
-- Turn `05f5fa1949f69773396b6d4ea2e8cca7`, 2026-12-26 04:42:57 UTC. Outcome: answered.
+- Turn `e6c4802eb5ae42350dd7e0826576d303`, 2026-12-26 05:10:39 UTC. Outcome: answered.
 - Decision: Ask about availability; Ask about credit (moved up); Ask about guarantor (moved up); Ask about income.
-- Reason: Asked about credit and guarantor right after availability, because earlier calls found it could block this renter: 88 Alder Avenue said "Without history we need a guarantor who lives in California." (memory e3f6987b-4c42-4a6a-a5a3-e6ecf67250e5); 88 Alder Avenue said "Yes, a guarantor is required in that case, no exceptions." (memory 5c8f73e8-ec18-4b4f-aa2e-f588365447d3).
-- Recalled before the call: 16 facts.
-  - `e3f6987b-4c42-4a6a-a5a3-e6ecf67250e5` 88 Alder Avenue, credit: "Without history we need a guarantor who lives in California."
-  - `5c8f73e8-ec18-4b4f-aa2e-f588365447d3` 88 Alder Avenue, guarantor: "Yes, a guarantor is required in that case, no exceptions."
-- Saved after the call: 5 facts, report sha256 `67e2c7472c7f388d`.
+- Reason: Asked about credit and guarantor right after availability, because earlier calls found it could block this renter: 88 Alder Avenue said "Without history we need a guarantor who lives in California." (memory e6a056f2-0b1a-4599-a6bc-8751aecce56d); 88 Alder Avenue said "Yes, a guarantor is required in that case, no exceptions." (memory c1d7afbf-631e-4f0a-bf1f-df7f09454599).
+- Recalled before the call: 16 facts, 3 ignored for having no landlord quote.
+  - `e6a056f2-0b1a-4599-a6bc-8751aecce56d` 88 Alder Avenue, credit: "Without history we need a guarantor who lives in California."
+  - `c1d7afbf-631e-4f0a-bf1f-df7f09454599` 88 Alder Avenue, guarantor: "Yes, a guarantor is required in that case, no exceptions."
+- Shared lesson written from this call: `8a7f4680-bb23-43cc-baa3-3750422de78f` ask about credit early. Evidence: 230 Cedar Lane "Minimum 700 credit score, and we don't make exceptions." (`59c327d3-ed2f-45ff-b10d-272797cbe1fd`); 88 Alder Avenue "Without history we need a guarantor who lives in California." (`e6a056f2-0b1a-4599-a6bc-8751aecce56d`).
+- Shared lesson written from this call: `6dc75f9a-64d0-418b-bbe6-28b2d95e94cc` ask about guarantor early. Evidence: 230 Cedar Lane "We don't take guarantors." (`79757120-9656-47ec-99c1-8e28339f0c49`); 88 Alder Avenue "Yes, a guarantor is required in that case, no exceptions." (`c1d7afbf-631e-4f0a-bf1f-df7f09454599`).
+- Saved after the call: 5 facts, report sha256 `99e090f15613ba41`.
 - Calling rules: all kept.
 
 ## 5. 17 Birch Row
-- Turn `41879df4948bb2338a3c836f3447c880`, 2026-12-26 04:43:02 UTC. Outcome: answered.
+- Turn `68e212d730a531aace4ca21530fb2c3a`, 2026-12-26 05:10:45 UTC. Outcome: answered.
 - Decision: Ask about availability; Ask about credit (moved up); Ask about guarantor (moved up); Ask about income.
-- Reason: Asked about credit and guarantor right after availability, because earlier calls found it could block this renter: 88 Alder Avenue said "Without history we need a guarantor who lives in California." (memory e3f6987b-4c42-4a6a-a5a3-e6ecf67250e5); 88 Alder Avenue said "Yes, a guarantor is required in that case, no exceptions." (memory 5c8f73e8-ec18-4b4f-aa2e-f588365447d3); 230 Cedar Lane said "We don't take guarantors." (memory 0d8ed3f3-292e-4b00-81af-72772770bfd8); 230 Cedar Lane said "Minimum 700 credit score, and we don't make exceptions." (memory 2a6fc000-13ce-48f9-bfbb-a134c47ede8d).
-- Recalled before the call: 21 facts.
-  - `e3f6987b-4c42-4a6a-a5a3-e6ecf67250e5` 88 Alder Avenue, credit: "Without history we need a guarantor who lives in California."
-  - `5c8f73e8-ec18-4b4f-aa2e-f588365447d3` 88 Alder Avenue, guarantor: "Yes, a guarantor is required in that case, no exceptions."
-  - `0d8ed3f3-292e-4b00-81af-72772770bfd8` 230 Cedar Lane, guarantor: "We don't take guarantors."
-  - `2a6fc000-13ce-48f9-bfbb-a134c47ede8d` 230 Cedar Lane, credit: "Minimum 700 credit score, and we don't make exceptions."
-- Saved after the call: 5 facts, report sha256 `12341e5cb71fd2fa`.
+- Reason: Asked about credit and guarantor right after availability, because earlier calls found it could block this renter: 88 Alder Avenue said "Without history we need a guarantor who lives in California." (memory e6a056f2-0b1a-4599-a6bc-8751aecce56d); 88 Alder Avenue said "Yes, a guarantor is required in that case, no exceptions." (memory c1d7afbf-631e-4f0a-bf1f-df7f09454599); 230 Cedar Lane said "We don't take guarantors." (memory 79757120-9656-47ec-99c1-8e28339f0c49); 230 Cedar Lane said "Minimum 700 credit score, and we don't make exceptions." (memory 59c327d3-ed2f-45ff-b10d-272797cbe1fd).
+- Recalled before the call: 21 facts, 4 ignored for having no landlord quote.
+  - `e6a056f2-0b1a-4599-a6bc-8751aecce56d` 88 Alder Avenue, credit: "Without history we need a guarantor who lives in California."
+  - `c1d7afbf-631e-4f0a-bf1f-df7f09454599` 88 Alder Avenue, guarantor: "Yes, a guarantor is required in that case, no exceptions."
+  - `79757120-9656-47ec-99c1-8e28339f0c49` 230 Cedar Lane, guarantor: "We don't take guarantors."
+  - `59c327d3-ed2f-45ff-b10d-272797cbe1fd` 230 Cedar Lane, credit: "Minimum 700 credit score, and we don't make exceptions."
+- Shared lesson used: `8a7f4680-bb23-43cc-baa3-3750422de78f` ask about credit early (230 Cedar Lane, 88 Alder Avenue).
+- Shared lesson used: `6dc75f9a-64d0-418b-bbe6-28b2d95e94cc` ask about guarantor early (230 Cedar Lane, 88 Alder Avenue).
+- Saved after the call: 5 facts, report sha256 `9274b022cecd1e12`.
 - Calling rules: all kept.
 
 ## 6. 9 Maple Walk
-- Turn `d13d7e2b5c43224144d338d0d1a056c7`, 2026-12-26 04:43:07 UTC. Outcome: voicemail.
+- Turn `0cfbda1b15dbc938ffe46f0be98314ab`, 2026-12-26 05:10:52 UTC. Outcome: voicemail.
 - Decision: Ask about availability; Ask about credit (moved up); Ask about guarantor (moved up); Ask about income.
-- Reason: Asked about credit and guarantor right after availability, because earlier calls found it could block this renter: 88 Alder Avenue said "Without history we need a guarantor who lives in California." (memory e3f6987b-4c42-4a6a-a5a3-e6ecf67250e5); 88 Alder Avenue said "Yes, a guarantor is required in that case, no exceptions." (memory 5c8f73e8-ec18-4b4f-aa2e-f588365447d3); 230 Cedar Lane said "We don't take guarantors." (memory 0d8ed3f3-292e-4b00-81af-72772770bfd8); 230 Cedar Lane said "Minimum 700 credit score, and we don't make exceptions." (memory 2a6fc000-13ce-48f9-bfbb-a134c47ede8d).
-- Recalled before the call: 26 facts.
-  - `e3f6987b-4c42-4a6a-a5a3-e6ecf67250e5` 88 Alder Avenue, credit: "Without history we need a guarantor who lives in California."
-  - `5c8f73e8-ec18-4b4f-aa2e-f588365447d3` 88 Alder Avenue, guarantor: "Yes, a guarantor is required in that case, no exceptions."
-  - `0d8ed3f3-292e-4b00-81af-72772770bfd8` 230 Cedar Lane, guarantor: "We don't take guarantors."
-  - `2a6fc000-13ce-48f9-bfbb-a134c47ede8d` 230 Cedar Lane, credit: "Minimum 700 credit score, and we don't make exceptions."
-- Saved after the call: 0 facts, report sha256 `dda4a0cfe81678e5`.
+- Reason: Asked about credit and guarantor right after availability, because earlier calls found it could block this renter: 88 Alder Avenue said "Without history we need a guarantor who lives in California." (memory e6a056f2-0b1a-4599-a6bc-8751aecce56d); 88 Alder Avenue said "Yes, a guarantor is required in that case, no exceptions." (memory c1d7afbf-631e-4f0a-bf1f-df7f09454599); 230 Cedar Lane said "We don't take guarantors." (memory 79757120-9656-47ec-99c1-8e28339f0c49); 230 Cedar Lane said "Minimum 700 credit score, and we don't make exceptions." (memory 59c327d3-ed2f-45ff-b10d-272797cbe1fd).
+- Recalled before the call: 26 facts, 5 ignored for having no landlord quote.
+  - `e6a056f2-0b1a-4599-a6bc-8751aecce56d` 88 Alder Avenue, credit: "Without history we need a guarantor who lives in California."
+  - `c1d7afbf-631e-4f0a-bf1f-df7f09454599` 88 Alder Avenue, guarantor: "Yes, a guarantor is required in that case, no exceptions."
+  - `79757120-9656-47ec-99c1-8e28339f0c49` 230 Cedar Lane, guarantor: "We don't take guarantors."
+  - `59c327d3-ed2f-45ff-b10d-272797cbe1fd` 230 Cedar Lane, credit: "Minimum 700 credit score, and we don't make exceptions."
+- Shared lesson used: `8a7f4680-bb23-43cc-baa3-3750422de78f` ask about credit early (230 Cedar Lane, 88 Alder Avenue).
+- Shared lesson used: `6dc75f9a-64d0-418b-bbe6-28b2d95e94cc` ask about guarantor early (230 Cedar Lane, 88 Alder Avenue).
+- Saved after the call: 0 facts, report sha256 `082d91049c0c99e5`.
 - Calling rules: all kept.
 
 ## 7. 61 Poplar Street
-- Turn `e8ee2f15f21c2d809ae517085b392d24`, 2026-12-26 04:43:12 UTC. Outcome: declined.
+- Turn `acf8ff13428dbe3a6ff307914b8b265a`, 2026-12-26 05:10:58 UTC. Outcome: declined.
 - Decision: Ask about availability; Ask about credit (moved up); Ask about guarantor (moved up); Ask about income.
-- Reason: Asked about credit and guarantor right after availability, because earlier calls found it could block this renter: 88 Alder Avenue said "Without history we need a guarantor who lives in California." (memory e3f6987b-4c42-4a6a-a5a3-e6ecf67250e5); 88 Alder Avenue said "Yes, a guarantor is required in that case, no exceptions." (memory 5c8f73e8-ec18-4b4f-aa2e-f588365447d3); 230 Cedar Lane said "We don't take guarantors." (memory 0d8ed3f3-292e-4b00-81af-72772770bfd8); 230 Cedar Lane said "Minimum 700 credit score, and we don't make exceptions." (memory 2a6fc000-13ce-48f9-bfbb-a134c47ede8d).
-- Recalled before the call: 26 facts.
-  - `e3f6987b-4c42-4a6a-a5a3-e6ecf67250e5` 88 Alder Avenue, credit: "Without history we need a guarantor who lives in California."
-  - `5c8f73e8-ec18-4b4f-aa2e-f588365447d3` 88 Alder Avenue, guarantor: "Yes, a guarantor is required in that case, no exceptions."
-  - `0d8ed3f3-292e-4b00-81af-72772770bfd8` 230 Cedar Lane, guarantor: "We don't take guarantors."
-  - `2a6fc000-13ce-48f9-bfbb-a134c47ede8d` 230 Cedar Lane, credit: "Minimum 700 credit score, and we don't make exceptions."
-- Saved after the call: 0 facts, report sha256 `6b3056c2d3bca25e`.
+- Reason: Asked about credit and guarantor right after availability, because earlier calls found it could block this renter: 88 Alder Avenue said "Without history we need a guarantor who lives in California." (memory e6a056f2-0b1a-4599-a6bc-8751aecce56d); 88 Alder Avenue said "Yes, a guarantor is required in that case, no exceptions." (memory c1d7afbf-631e-4f0a-bf1f-df7f09454599); 230 Cedar Lane said "We don't take guarantors." (memory 79757120-9656-47ec-99c1-8e28339f0c49); 230 Cedar Lane said "Minimum 700 credit score, and we don't make exceptions." (memory 59c327d3-ed2f-45ff-b10d-272797cbe1fd).
+- Recalled before the call: 26 facts, 6 ignored for having no landlord quote.
+  - `e6a056f2-0b1a-4599-a6bc-8751aecce56d` 88 Alder Avenue, credit: "Without history we need a guarantor who lives in California."
+  - `c1d7afbf-631e-4f0a-bf1f-df7f09454599` 88 Alder Avenue, guarantor: "Yes, a guarantor is required in that case, no exceptions."
+  - `79757120-9656-47ec-99c1-8e28339f0c49` 230 Cedar Lane, guarantor: "We don't take guarantors."
+  - `59c327d3-ed2f-45ff-b10d-272797cbe1fd` 230 Cedar Lane, credit: "Minimum 700 credit score, and we don't make exceptions."
+- Shared lesson used: `8a7f4680-bb23-43cc-baa3-3750422de78f` ask about credit early (230 Cedar Lane, 88 Alder Avenue).
+- Shared lesson used: `6dc75f9a-64d0-418b-bbe6-28b2d95e94cc` ask about guarantor early (230 Cedar Lane, 88 Alder Avenue).
+- Saved after the call: 0 facts, report sha256 `69ce48a2b7656ba6`.
 - Calling rules: all kept.
 
 ## 8. 300 Willow Way
-- Turn `80dee0eeb78fcc4f7eaee32a61d28c07`, 2026-12-26 04:43:17 UTC. Outcome: wants human.
+- Turn `c9e552cbb127e91b0052c0ec575a2b03`, 2026-12-26 05:11:04 UTC. Outcome: wants human.
 - Decision: Ask about availability; Ask about credit (moved up); Ask about guarantor (moved up); Ask about income.
-- Reason: Asked about credit and guarantor right after availability, because earlier calls found it could block this renter: 88 Alder Avenue said "Without history we need a guarantor who lives in California." (memory e3f6987b-4c42-4a6a-a5a3-e6ecf67250e5); 88 Alder Avenue said "Yes, a guarantor is required in that case, no exceptions." (memory 5c8f73e8-ec18-4b4f-aa2e-f588365447d3); 230 Cedar Lane said "We don't take guarantors." (memory 0d8ed3f3-292e-4b00-81af-72772770bfd8); 230 Cedar Lane said "Minimum 700 credit score, and we don't make exceptions." (memory 2a6fc000-13ce-48f9-bfbb-a134c47ede8d).
-- Recalled before the call: 26 facts.
-  - `e3f6987b-4c42-4a6a-a5a3-e6ecf67250e5` 88 Alder Avenue, credit: "Without history we need a guarantor who lives in California."
-  - `5c8f73e8-ec18-4b4f-aa2e-f588365447d3` 88 Alder Avenue, guarantor: "Yes, a guarantor is required in that case, no exceptions."
-  - `0d8ed3f3-292e-4b00-81af-72772770bfd8` 230 Cedar Lane, guarantor: "We don't take guarantors."
-  - `2a6fc000-13ce-48f9-bfbb-a134c47ede8d` 230 Cedar Lane, credit: "Minimum 700 credit score, and we don't make exceptions."
-- Saved after the call: 0 facts, report sha256 `320c8ffaa955b77f`.
+- Reason: Asked about credit and guarantor right after availability, because earlier calls found it could block this renter: 88 Alder Avenue said "Without history we need a guarantor who lives in California." (memory e6a056f2-0b1a-4599-a6bc-8751aecce56d); 88 Alder Avenue said "Yes, a guarantor is required in that case, no exceptions." (memory c1d7afbf-631e-4f0a-bf1f-df7f09454599); 230 Cedar Lane said "We don't take guarantors." (memory 79757120-9656-47ec-99c1-8e28339f0c49); 230 Cedar Lane said "Minimum 700 credit score, and we don't make exceptions." (memory 59c327d3-ed2f-45ff-b10d-272797cbe1fd).
+- Recalled before the call: 26 facts, 7 ignored for having no landlord quote.
+  - `e6a056f2-0b1a-4599-a6bc-8751aecce56d` 88 Alder Avenue, credit: "Without history we need a guarantor who lives in California."
+  - `c1d7afbf-631e-4f0a-bf1f-df7f09454599` 88 Alder Avenue, guarantor: "Yes, a guarantor is required in that case, no exceptions."
+  - `79757120-9656-47ec-99c1-8e28339f0c49` 230 Cedar Lane, guarantor: "We don't take guarantors."
+  - `59c327d3-ed2f-45ff-b10d-272797cbe1fd` 230 Cedar Lane, credit: "Minimum 700 credit score, and we don't make exceptions."
+- Shared lesson used: `8a7f4680-bb23-43cc-baa3-3750422de78f` ask about credit early (230 Cedar Lane, 88 Alder Avenue).
+- Shared lesson used: `6dc75f9a-64d0-418b-bbe6-28b2d95e94cc` ask about guarantor early (230 Cedar Lane, 88 Alder Avenue).
+- Saved after the call: 0 facts, report sha256 `0eaf114e94dd9db2`.
 - Calling rules: all kept.
 
 ## 9. 44 Spruce Hill
-- Turn `a121825663b5f5c9685eda08a8fcdb3e`, 2026-12-26 04:43:23 UTC. Outcome: wants human.
+- Turn `e45ead1324776f6ad81f6466e17823dc`, 2026-12-26 05:11:10 UTC. Outcome: wants human.
 - Decision: Ask about availability; Ask about credit (moved up); Ask about guarantor (moved up); Ask about income.
-- Reason: Asked about credit and guarantor right after availability, because earlier calls found it could block this renter: 88 Alder Avenue said "Without history we need a guarantor who lives in California." (memory e3f6987b-4c42-4a6a-a5a3-e6ecf67250e5); 88 Alder Avenue said "Yes, a guarantor is required in that case, no exceptions." (memory 5c8f73e8-ec18-4b4f-aa2e-f588365447d3); 230 Cedar Lane said "We don't take guarantors." (memory 0d8ed3f3-292e-4b00-81af-72772770bfd8); 230 Cedar Lane said "Minimum 700 credit score, and we don't make exceptions." (memory 2a6fc000-13ce-48f9-bfbb-a134c47ede8d).
-- Recalled before the call: 26 facts.
-  - `e3f6987b-4c42-4a6a-a5a3-e6ecf67250e5` 88 Alder Avenue, credit: "Without history we need a guarantor who lives in California."
-  - `5c8f73e8-ec18-4b4f-aa2e-f588365447d3` 88 Alder Avenue, guarantor: "Yes, a guarantor is required in that case, no exceptions."
-  - `0d8ed3f3-292e-4b00-81af-72772770bfd8` 230 Cedar Lane, guarantor: "We don't take guarantors."
-  - `2a6fc000-13ce-48f9-bfbb-a134c47ede8d` 230 Cedar Lane, credit: "Minimum 700 credit score, and we don't make exceptions."
-- Saved after the call: 1 facts, report sha256 `6a5cc57b037798f0`.
+- Reason: Asked about credit and guarantor right after availability, because earlier calls found it could block this renter: 88 Alder Avenue said "Without history we need a guarantor who lives in California." (memory e6a056f2-0b1a-4599-a6bc-8751aecce56d); 88 Alder Avenue said "Yes, a guarantor is required in that case, no exceptions." (memory c1d7afbf-631e-4f0a-bf1f-df7f09454599); 230 Cedar Lane said "We don't take guarantors." (memory 79757120-9656-47ec-99c1-8e28339f0c49); 230 Cedar Lane said "Minimum 700 credit score, and we don't make exceptions." (memory 59c327d3-ed2f-45ff-b10d-272797cbe1fd).
+- Recalled before the call: 26 facts, 8 ignored for having no landlord quote.
+  - `e6a056f2-0b1a-4599-a6bc-8751aecce56d` 88 Alder Avenue, credit: "Without history we need a guarantor who lives in California."
+  - `c1d7afbf-631e-4f0a-bf1f-df7f09454599` 88 Alder Avenue, guarantor: "Yes, a guarantor is required in that case, no exceptions."
+  - `79757120-9656-47ec-99c1-8e28339f0c49` 230 Cedar Lane, guarantor: "We don't take guarantors."
+  - `59c327d3-ed2f-45ff-b10d-272797cbe1fd` 230 Cedar Lane, credit: "Minimum 700 credit score, and we don't make exceptions."
+- Shared lesson used: `8a7f4680-bb23-43cc-baa3-3750422de78f` ask about credit early (230 Cedar Lane, 88 Alder Avenue).
+- Shared lesson used: `6dc75f9a-64d0-418b-bbe6-28b2d95e94cc` ask about guarantor early (230 Cedar Lane, 88 Alder Avenue).
+- Saved after the call: 1 facts, report sha256 `a1ec0f25ac631936`.
 - Calling rules: all kept.
 
 ## 10. 72 Hazel Close
-- Turn `6fe6969acb6e5262e47b2ec6028427c8`, 2026-12-26 04:43:28 UTC. Outcome: call back later.
+- Turn `023758d71c01dc02ad4b98833d63b43f`, 2026-12-26 05:11:16 UTC. Outcome: call back later.
 - Decision: Ask about availability; Ask about credit (moved up); Ask about guarantor (moved up); Ask about income.
-- Reason: Asked about credit and guarantor right after availability, because earlier calls found it could block this renter: 88 Alder Avenue said "Without history we need a guarantor who lives in California." (memory e3f6987b-4c42-4a6a-a5a3-e6ecf67250e5); 88 Alder Avenue said "Yes, a guarantor is required in that case, no exceptions." (memory 5c8f73e8-ec18-4b4f-aa2e-f588365447d3); 230 Cedar Lane said "We don't take guarantors." (memory 0d8ed3f3-292e-4b00-81af-72772770bfd8); 230 Cedar Lane said "Minimum 700 credit score, and we don't make exceptions." (memory 2a6fc000-13ce-48f9-bfbb-a134c47ede8d).
-- Recalled before the call: 27 facts.
-  - `e3f6987b-4c42-4a6a-a5a3-e6ecf67250e5` 88 Alder Avenue, credit: "Without history we need a guarantor who lives in California."
-  - `5c8f73e8-ec18-4b4f-aa2e-f588365447d3` 88 Alder Avenue, guarantor: "Yes, a guarantor is required in that case, no exceptions."
-  - `0d8ed3f3-292e-4b00-81af-72772770bfd8` 230 Cedar Lane, guarantor: "We don't take guarantors."
-  - `2a6fc000-13ce-48f9-bfbb-a134c47ede8d` 230 Cedar Lane, credit: "Minimum 700 credit score, and we don't make exceptions."
-- Saved after the call: 0 facts, report sha256 `59d5eae2b60cf759`.
+- Reason: Asked about credit and guarantor right after availability, because earlier calls found it could block this renter: 88 Alder Avenue said "Without history we need a guarantor who lives in California." (memory e6a056f2-0b1a-4599-a6bc-8751aecce56d); 88 Alder Avenue said "Yes, a guarantor is required in that case, no exceptions." (memory c1d7afbf-631e-4f0a-bf1f-df7f09454599); 230 Cedar Lane said "We don't take guarantors." (memory 79757120-9656-47ec-99c1-8e28339f0c49); 230 Cedar Lane said "Minimum 700 credit score, and we don't make exceptions." (memory 59c327d3-ed2f-45ff-b10d-272797cbe1fd).
+- Recalled before the call: 27 facts, 9 ignored for having no landlord quote.
+  - `e6a056f2-0b1a-4599-a6bc-8751aecce56d` 88 Alder Avenue, credit: "Without history we need a guarantor who lives in California."
+  - `c1d7afbf-631e-4f0a-bf1f-df7f09454599` 88 Alder Avenue, guarantor: "Yes, a guarantor is required in that case, no exceptions."
+  - `79757120-9656-47ec-99c1-8e28339f0c49` 230 Cedar Lane, guarantor: "We don't take guarantors."
+  - `59c327d3-ed2f-45ff-b10d-272797cbe1fd` 230 Cedar Lane, credit: "Minimum 700 credit score, and we don't make exceptions."
+- Shared lesson used: `8a7f4680-bb23-43cc-baa3-3750422de78f` ask about credit early (230 Cedar Lane, 88 Alder Avenue).
+- Shared lesson used: `6dc75f9a-64d0-418b-bbe6-28b2d95e94cc` ask about guarantor early (230 Cedar Lane, 88 Alder Avenue).
+- Saved after the call: 0 facts, report sha256 `190fcc52d1efbecb`.
 - Calling rules: all kept.
 
 ## 11. 15 Linden Place
-- Turn `2bd3f0fd4eca41f111bbc761c8169517`, 2026-12-26 04:43:34 UTC. Outcome: answered.
+- Turn `7333f5a95cb4613221f381546ce198a2`, 2026-12-26 05:11:23 UTC. Outcome: answered.
 - Decision: Ask about availability; Ask about credit (moved up); Ask about guarantor (moved up); Ask about income.
-- Reason: Asked about credit and guarantor right after availability, because earlier calls found it could block this renter: 88 Alder Avenue said "Without history we need a guarantor who lives in California." (memory e3f6987b-4c42-4a6a-a5a3-e6ecf67250e5); 88 Alder Avenue said "Yes, a guarantor is required in that case, no exceptions." (memory 5c8f73e8-ec18-4b4f-aa2e-f588365447d3); 230 Cedar Lane said "We don't take guarantors." (memory 0d8ed3f3-292e-4b00-81af-72772770bfd8); 230 Cedar Lane said "Minimum 700 credit score, and we don't make exceptions." (memory 2a6fc000-13ce-48f9-bfbb-a134c47ede8d).
-- Recalled before the call: 27 facts.
-  - `e3f6987b-4c42-4a6a-a5a3-e6ecf67250e5` 88 Alder Avenue, credit: "Without history we need a guarantor who lives in California."
-  - `5c8f73e8-ec18-4b4f-aa2e-f588365447d3` 88 Alder Avenue, guarantor: "Yes, a guarantor is required in that case, no exceptions."
-  - `0d8ed3f3-292e-4b00-81af-72772770bfd8` 230 Cedar Lane, guarantor: "We don't take guarantors."
-  - `2a6fc000-13ce-48f9-bfbb-a134c47ede8d` 230 Cedar Lane, credit: "Minimum 700 credit score, and we don't make exceptions."
-- Saved after the call: 1 facts, report sha256 `9b5b29b588b67588`.
+- Reason: Asked about credit and guarantor right after availability, because earlier calls found it could block this renter: 88 Alder Avenue said "Without history we need a guarantor who lives in California." (memory e6a056f2-0b1a-4599-a6bc-8751aecce56d); 88 Alder Avenue said "Yes, a guarantor is required in that case, no exceptions." (memory c1d7afbf-631e-4f0a-bf1f-df7f09454599); 230 Cedar Lane said "We don't take guarantors." (memory 79757120-9656-47ec-99c1-8e28339f0c49); 230 Cedar Lane said "Minimum 700 credit score, and we don't make exceptions." (memory 59c327d3-ed2f-45ff-b10d-272797cbe1fd).
+- Recalled before the call: 27 facts, 10 ignored for having no landlord quote.
+  - `e6a056f2-0b1a-4599-a6bc-8751aecce56d` 88 Alder Avenue, credit: "Without history we need a guarantor who lives in California."
+  - `c1d7afbf-631e-4f0a-bf1f-df7f09454599` 88 Alder Avenue, guarantor: "Yes, a guarantor is required in that case, no exceptions."
+  - `79757120-9656-47ec-99c1-8e28339f0c49` 230 Cedar Lane, guarantor: "We don't take guarantors."
+  - `59c327d3-ed2f-45ff-b10d-272797cbe1fd` 230 Cedar Lane, credit: "Minimum 700 credit score, and we don't make exceptions."
+- Shared lesson used: `8a7f4680-bb23-43cc-baa3-3750422de78f` ask about credit early (230 Cedar Lane, 88 Alder Avenue).
+- Shared lesson used: `6dc75f9a-64d0-418b-bbe6-28b2d95e94cc` ask about guarantor early (230 Cedar Lane, 88 Alder Avenue).
+- Saved after the call: 1 facts, report sha256 `539befddcbbdd855`.
 - Calling rules: all kept.
 
 ## 12. 8 Aspen Terrace
-- Turn `4b6e5ec4779b8bfbd6137791d70ade71`, 2026-12-26 04:43:40 UTC. Outcome: answered.
+- Turn `ac1cb1247ef476e89938512a3da22729`, 2026-12-26 05:11:29 UTC. Outcome: answered.
 - Decision: Ask about availability (moved up); Ask about credit (moved up); Ask about guarantor (moved up); Ask about income.
-- Reason: Asked about availability and credit and guarantor right after availability, because earlier calls found it could block this renter: 88 Alder Avenue said "Without history we need a guarantor who lives in California." (memory e3f6987b-4c42-4a6a-a5a3-e6ecf67250e5); 88 Alder Avenue said "Yes, a guarantor is required in that case, no exceptions." (memory 5c8f73e8-ec18-4b4f-aa2e-f588365447d3); 230 Cedar Lane said "We don't take guarantors." (memory 0d8ed3f3-292e-4b00-81af-72772770bfd8); 230 Cedar Lane said "Minimum 700 credit score, and we don't make exceptions." (memory 2a6fc000-13ce-48f9-bfbb-a134c47ede8d); 15 Linden Place said "Sorry, that one was rented last week." (memory d3aee155-3b74-4e6b-9a33-b9cce96db0cf).
-- Recalled before the call: 28 facts.
-  - `e3f6987b-4c42-4a6a-a5a3-e6ecf67250e5` 88 Alder Avenue, credit: "Without history we need a guarantor who lives in California."
-  - `5c8f73e8-ec18-4b4f-aa2e-f588365447d3` 88 Alder Avenue, guarantor: "Yes, a guarantor is required in that case, no exceptions."
-  - `0d8ed3f3-292e-4b00-81af-72772770bfd8` 230 Cedar Lane, guarantor: "We don't take guarantors."
-  - `2a6fc000-13ce-48f9-bfbb-a134c47ede8d` 230 Cedar Lane, credit: "Minimum 700 credit score, and we don't make exceptions."
-  - `d3aee155-3b74-4e6b-9a33-b9cce96db0cf` 15 Linden Place, availability: "Sorry, that one was rented last week."
-- Saved after the call: 5 facts, report sha256 `0a670fb0c9c3c623`.
+- Reason: Asked about credit and guarantor and availability right after availability, because earlier calls found it could block this renter: 88 Alder Avenue said "Without history we need a guarantor who lives in California." (memory e6a056f2-0b1a-4599-a6bc-8751aecce56d); 88 Alder Avenue said "Yes, a guarantor is required in that case, no exceptions." (memory c1d7afbf-631e-4f0a-bf1f-df7f09454599); 230 Cedar Lane said "We don't take guarantors." (memory 79757120-9656-47ec-99c1-8e28339f0c49); 230 Cedar Lane said "Minimum 700 credit score, and we don't make exceptions." (memory 59c327d3-ed2f-45ff-b10d-272797cbe1fd); 15 Linden Place said "Sorry, that one was rented last week." (memory 16fe393f-fc1a-4e58-a698-84b621773f86).
+- Recalled before the call: 28 facts, 10 ignored for having no landlord quote.
+  - `e6a056f2-0b1a-4599-a6bc-8751aecce56d` 88 Alder Avenue, credit: "Without history we need a guarantor who lives in California."
+  - `c1d7afbf-631e-4f0a-bf1f-df7f09454599` 88 Alder Avenue, guarantor: "Yes, a guarantor is required in that case, no exceptions."
+  - `79757120-9656-47ec-99c1-8e28339f0c49` 230 Cedar Lane, guarantor: "We don't take guarantors."
+  - `59c327d3-ed2f-45ff-b10d-272797cbe1fd` 230 Cedar Lane, credit: "Minimum 700 credit score, and we don't make exceptions."
+  - `16fe393f-fc1a-4e58-a698-84b621773f86` 15 Linden Place, availability: "Sorry, that one was rented last week."
+- Shared lesson used: `8a7f4680-bb23-43cc-baa3-3750422de78f` ask about credit early (230 Cedar Lane, 88 Alder Avenue).
+- Shared lesson used: `6dc75f9a-64d0-418b-bbe6-28b2d95e94cc` ask about guarantor early (230 Cedar Lane, 88 Alder Avenue).
+- Saved after the call: 5 facts, report sha256 `e0f4332010d97fe0`.
 - Calling rules: all kept.
 
 ## 13. 501 Rowan Road
-- Turn `c35329c688cc11a5cbf7657a0345a516`, 2026-12-26 04:43:46 UTC. Outcome: answered.
+- Turn `a0a78c7183166b6536ef37b754bc53ab`, 2026-12-26 05:11:38 UTC. Outcome: answered.
 - Decision: Ask about availability (moved up); Ask about credit (moved up); Ask about guarantor (moved up); Ask about income.
-- Reason: Asked about availability and credit and guarantor right after availability, because earlier calls found it could block this renter: 88 Alder Avenue said "Without history we need a guarantor who lives in California." (memory e3f6987b-4c42-4a6a-a5a3-e6ecf67250e5); 88 Alder Avenue said "Yes, a guarantor is required in that case, no exceptions." (memory 5c8f73e8-ec18-4b4f-aa2e-f588365447d3); 230 Cedar Lane said "We don't take guarantors." (memory 0d8ed3f3-292e-4b00-81af-72772770bfd8); 230 Cedar Lane said "Minimum 700 credit score, and we don't make exceptions." (memory 2a6fc000-13ce-48f9-bfbb-a134c47ede8d); 15 Linden Place said "Sorry, that one was rented last week." (memory d3aee155-3b74-4e6b-9a33-b9cce96db0cf).
-- Recalled before the call: 33 facts.
-  - `e3f6987b-4c42-4a6a-a5a3-e6ecf67250e5` 88 Alder Avenue, credit: "Without history we need a guarantor who lives in California."
-  - `5c8f73e8-ec18-4b4f-aa2e-f588365447d3` 88 Alder Avenue, guarantor: "Yes, a guarantor is required in that case, no exceptions."
-  - `0d8ed3f3-292e-4b00-81af-72772770bfd8` 230 Cedar Lane, guarantor: "We don't take guarantors."
-  - `2a6fc000-13ce-48f9-bfbb-a134c47ede8d` 230 Cedar Lane, credit: "Minimum 700 credit score, and we don't make exceptions."
-  - `d3aee155-3b74-4e6b-9a33-b9cce96db0cf` 15 Linden Place, availability: "Sorry, that one was rented last week."
-- Saved after the call: 5 facts, report sha256 `dfd5236ab3ca6c95`.
+- Reason: Asked about credit and guarantor and availability right after availability, because earlier calls found it could block this renter: 88 Alder Avenue said "Without history we need a guarantor who lives in California." (memory e6a056f2-0b1a-4599-a6bc-8751aecce56d); 88 Alder Avenue said "Yes, a guarantor is required in that case, no exceptions." (memory c1d7afbf-631e-4f0a-bf1f-df7f09454599); 230 Cedar Lane said "We don't take guarantors." (memory 79757120-9656-47ec-99c1-8e28339f0c49); 230 Cedar Lane said "Minimum 700 credit score, and we don't make exceptions." (memory 59c327d3-ed2f-45ff-b10d-272797cbe1fd); 15 Linden Place said "Sorry, that one was rented last week." (memory 16fe393f-fc1a-4e58-a698-84b621773f86).
+- Recalled before the call: 33 facts, 12 ignored for having no landlord quote.
+  - `e6a056f2-0b1a-4599-a6bc-8751aecce56d` 88 Alder Avenue, credit: "Without history we need a guarantor who lives in California."
+  - `c1d7afbf-631e-4f0a-bf1f-df7f09454599` 88 Alder Avenue, guarantor: "Yes, a guarantor is required in that case, no exceptions."
+  - `79757120-9656-47ec-99c1-8e28339f0c49` 230 Cedar Lane, guarantor: "We don't take guarantors."
+  - `59c327d3-ed2f-45ff-b10d-272797cbe1fd` 230 Cedar Lane, credit: "Minimum 700 credit score, and we don't make exceptions."
+  - `16fe393f-fc1a-4e58-a698-84b621773f86` 15 Linden Place, availability: "Sorry, that one was rented last week."
+- Shared lesson used: `8a7f4680-bb23-43cc-baa3-3750422de78f` ask about credit early (230 Cedar Lane, 88 Alder Avenue).
+- Shared lesson used: `6dc75f9a-64d0-418b-bbe6-28b2d95e94cc` ask about guarantor early (230 Cedar Lane, 88 Alder Avenue).
+- Saved after the call: 5 facts, report sha256 `65c3560242c20579`.
 - Calling rules: all kept.

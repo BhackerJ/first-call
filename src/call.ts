@@ -5,10 +5,13 @@ import { DECLINES, WANTS_HUMAN } from "./rules";
 import type { Reply, Scenario } from "./scenarios";
 import type { CallResult, Fact, Outcome, RenterProfile, Topic, Turn } from "./types";
 
+const MOVED = " Moved up because it blocked the renter on an earlier call.";
+const MOVED_SHARED = " Moved up because landlords told other renters with the same qualifications it could block them.";
+
 const UNSCRIPTED: Reply = { text: "I'd have to check on that." };
 const PROTECTED_QUESTION = /\bwhere (?:is|are) (?:she|he|they) from\b|\bnationality\b|\bmarried\b|\bkids\b|\bchildren\b/i;
 
-export function runCall(s: Scenario, profile: RenterProfile, learned: Fact[] = []): CallResult {
+export function runCall(s: Scenario, profile: RenterProfile, learned: Fact[] = [], shared: Topic[] = []): CallResult {
   const transcript: Turn[] = [];
   const facts: Fact[] = [];
   const openQuestions: string[] = [];
@@ -50,9 +53,9 @@ export function runCall(s: Scenario, profile: RenterProfile, learned: Fact[] = [
 
   let askedCreditFollowUp = false;
   let prefix = "", prefixWhy = "";
-  const plan = planQuestions(profile, learned);
+  const plan = planQuestions(profile, learned, shared);
   for (const [n, q] of plan.entries()) {
-    say(prefix + q.text, `${prefixWhy}Question ${n + 1} of ${plan.length}: ${q.topic}.${q.movedUp ? " Moved up because it blocked the renter on an earlier call." : ""}`);
+    say(prefix + q.text, `${prefixWhy}Question ${n + 1} of ${plan.length}: ${q.topic}.${q.shared ? MOVED_SHARED : q.movedUp ? MOVED : ""}`);
     prefix = prefixWhy = "";
     let r = hear(s.replies[q.topic] ?? UNSCRIPTED, q.topic);
     const ended = reactTo(r);

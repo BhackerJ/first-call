@@ -20,6 +20,7 @@ Facts come only from website_* tool results and from this conversation.
 If a result does not contain a fact, say you do not know. Do not guess.
 Never invent rents, requirements, quotes, viewing times or statuses.
 Offer only what your tools can do.
+The site keeps finished calls in a memory service. For what a landlord said on an earlier call, what landlords have told other renters, or why a calling rule exists, call website_search_memory with one question and answer from its result. A shared lesson comes from other renters' calls to scripted landlords: say so, and give the landlords' quoted words.
 Reading tool results:
 - Status "succeeded": it ran. Report the values in the result.
 - Status "succeeded" with result.ok false: the site refused and nothing changed. Tell the visitor result.reason and ask for what is missing.
@@ -70,7 +71,7 @@ You are the assistant on the First Call website. You help renters who are new to
 {renting_rules}
 {cruse_rules}
 """,
-            "tools": ["website_get_page_state", "website_update_renter_profile", "website_run_preview_call", "website_get_call_record"]
+            "tools": ["website_get_page_state", "website_update_renter_profile", "website_run_preview_call", "website_get_call_record", "website_search_memory"]
         }
     ]
 }

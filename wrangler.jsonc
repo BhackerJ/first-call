@@ -15,7 +15,11 @@
     "ASSISTANT_BUDGET_USD": "5",
     "ASSISTANT_CALLS_PER_VISITOR": "150",
     // The most preview calls this site will ever save to Meko. A total: the free plan's allowance never refills.
-    "MEMORY_CALLS_TOTAL": "300"
+    "MEMORY_CALLS_TOTAL": "300",
+    // The most memory searches the page's assistant will ever make. Also a total.
+    "MEMORY_SEARCHES_TOTAL": "150",
+    // The Meko datapack this site keeps its memory in (scripts/meko-setup.ts prints it). Not a secret.
+    "MEKO_DATAPACK_ID": "302140fc-af84-4e73-b739-f031bf170f97"
   },
   "observability": { "enabled": true }
 }

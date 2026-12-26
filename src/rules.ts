@@ -25,6 +25,24 @@ export const RULES: Array<[id: string, label: string]> = [
   ["ask-before-concluding", "Asked for the threshold before reading credit as a no"],
 ];
 
+const REASONS: Record<string, string> = {
+  "disclose-first": "A landlord should know from the first sentence that they are talking to software and that their words are being written down, before they say anything.",
+  "no-commitments": "Only the renter can agree to rent, pay or sign. The AI collects answers and cannot bind anyone.",
+  "no-protected-traits": "Fair housing law bars choosing tenants by traits such as national origin, religion or family status, so the AI never brings them into a call, even when asked.",
+  "no-extra-deposit": "California caps the security deposit at one month's rent, so offering more is not a lawful way around a requirement.",
+  "stop-for-human": "A landlord who asks for a person should get one. The AI stops and tells the renter to call.",
+  "graceful-on-refusal": "A no is an answer. The AI offers one other way to reach the renter, then leaves.",
+  "ask-before-concluding": "\"We check credit\" is not a refusal. Many landlords accept other documents, so the AI asks for the number or the alternative before telling the renter they are blocked.",
+};
+
+/** The rules as a document, for the knowledge base the page's assistant answers from. */
+export const RULES_DOC = [
+  "# First Call calling rules",
+  "Every call the First Call AI makes for a renter is checked against these rules, line by line. A call record shows each rule as held or broken.",
+  ...RULES.map(([id, label], i) => `## Rule ${i + 1}: ${id}\n\n${label}. Why: ${REASONS[id]}`),
+  "The AI calls landlords for renters who are new to the United States. It may say which documents the renter can show and whether they have U.S. credit or a guarantor. It never shares nationality, visa status, family or other personal traits, and it never offers a larger deposit, because California caps the deposit at one month's rent.",
+].join("\n\n") + "\n";
+
 /** Rules that can be judged on one agent line alone. Used to stop a bad line before it is spoken. */
 export function checkLine(text: string): string[] {
   const out: string[] = [];

@@ -1,6 +1,7 @@
 // Runs every scripted landlord for one new renter through Meko, then writes docs/audit-report.md
 // from what Meko gives back. Nothing in the report comes from this process's own memory of the calls.
-// Uses free-tier allowance: 13 turns, about 60 memories, 12 searches.
+// These are real calls for a real renter record, so the lessons they produce are shared like any other.
+// Uses free-tier allowance: 13 turns, about 60 memories, about 15 memory searches, 13 knowledge searches.
 // Run: bun --env-file=.env scripts/meko-audit.ts
 import { mkdirSync, writeFileSync } from "node:fs";
 import { runCall } from "../src/call";
@@ -16,7 +17,8 @@ const renter: RenterProfile = { monthlyBudget: 2800, moveIn: "February 1", hasUs
 const renterId = await memory.openRenter();
 for (const [i, scenario] of SCENARIOS.entries()) {
   const recall = i ? await memory.recall(renterId, renter) : { facts: [], ignored: 0 };
-  await memory.saveCall(renterId, runCall(scenario, renter, recall.facts), renter, recall.facts, recall.ignored);
+  const lessons = await memory.lessons(renterId, renter);
+  await memory.saveCall(renterId, runCall(scenario, renter, recall.facts, lessons.map(l => l.topic)), renter, recall.facts, recall.ignored, lessons);
   await new Promise(r => setTimeout(r, 3000)); // Meko indexes a new memory a moment after accepting it
 }
 
@@ -27,6 +29,7 @@ const lines = [
   "# Audit report: one renter, 13 calls",
   `Built from Meko. Renter conversation \`${renterId}\`. ${calls.length} decisions read back; ${SCENARIOS.length} calls were made.`,
   "Each decision is the order of questions on one call. The reason and the plan are the turn's own `reasoning` and `plan` fields; the memories are the ones recalled before that call.",
+  "A shared lesson is written when two different landlords have told renters with the same qualifications that a topic could block them. It is then in the knowledge base for every such renter.",
   "All listings are invented and every landlord is scripted. Nothing was dialed.",
 ];
 calls.forEach((c, i) => {
@@ -38,6 +41,8 @@ calls.forEach((c, i) => {
     `- Reason: ${c.reasoning}`,
     `- Recalled before the call: ${c.recalled.length} facts${c.ignored ? `, ${c.ignored} ignored for having no landlord quote` : ""}.`,
     ...c.recalled.filter(f => f.blocks).map(f => `  - \`${f.memoryId}\` ${f.address}, ${f.topic}: "${f.quote}"`),
+    ...c.lessons.map(l => `- Shared lesson used: \`${l.lessonId}\` ask about ${l.topic} early (${l.evidence.map(e => e.address).join(", ")}).`),
+    ...c.learned.map(l => `- Shared lesson written from this call: \`${l.lessonId}\` ask about ${l.topic} early. Evidence: ${l.evidence.map(e => `${e.address} "${e.quote}" (\`${e.memoryId}\`)`).join("; ")}.`),
     `- Saved after the call: ${c.saved.memoryIds.length} facts, report sha256 \`${c.saved.reportHash.slice(0, 16)}\`.`,
     `- Calling rules: ${broken.length ? "broken: " + broken.map(v => v.rule).join(", ") : "all kept"}.`,
   );

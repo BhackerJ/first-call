@@ -41,7 +41,8 @@ function fcCall(el: HTMLElement) {
 // Calls run on this site's server, which keeps them in Meko and gives each call what earlier ones found.
 const RENTER_KEY = "first-call-renter";
 if (location.protocol.startsWith("http")) page.remember = async asked => (await fetch("/api/calls", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(asked) })).json();
-const memoryLine = (m: Memory) => m.state === "off" ? "not remembered" : m.recalled.length ? `remembered · ${m.recalled.length} facts recalled` : "remembered";
+if (page.remember) page.lookUp = async (renterId, question) => (await fetch(`/api/memory?renter=${renterId}&q=${encodeURIComponent(question)}`)).json();
+const memoryLine = (m: Memory) => m.state === "off" ? "not remembered" : ["remembered", m.recalled.length ? `${m.recalled.length} facts recalled` : "", m.lessons.length ? `${m.lessons.length} shared ${m.lessons.length > 1 ? "lessons" : "lesson"} used` : "", m.learned.length ? "new shared lesson" : ""].filter(Boolean).join(" · ");
 page.onStart = id => { document.querySelector<HTMLElement>(`.rc .act[data-u="${id}"]`)!.lastChild!.textContent = "Calling\u2026"; };
 
 // Runs after every call, whether a button or the assistant started it, and for calls read back from memory.
@@ -88,8 +89,12 @@ function memoryHtml(id: string) {
   const used = m.recalledBeforeCall.filter(f => f.couldBlockRenter);
   const facts = used.length ? `<div class="mvrules-out mvsrc">${used.map(f =>
     `<div class="mvrule"><b>${esc(f.topic)}</b>: ${esc(f.summary)} (${esc(f.from)})<div class="mvrulesrc">${esc(f.landlordSaid)}</div><div class="mvrulesrc">memory ${esc(f.memoryId)}</div></div>`).join("")}</div>` : "";
-  return `<div class="callnote">${esc(m.effect)}</div>` + facts
+  // A shared lesson is shown with the landlords' own sentences behind it, and says it came from other renters' calls.
+  const lessons = (list: typeof m.sharedLessonsUsed, lead: string) => list.length ? `<div class="mvrules-out mvsrc">${list.map(l =>
+    `<div class="mvrule"><b>${esc(lead)} · ${esc(l.topic)}</b>: ${l.landlordsSaid.length} landlords told renters with ${esc(l.forRentersWith)} it could block them${l.landlordsSaid.map(e => `<div class="mvrulesrc">${esc(e.at)}: ${esc(e.quote)}</div>`).join("")}<div class="mvrulesrc">lesson ${esc(l.lessonId)} · learned ${esc(l.learned)}</div></div>`).join("")}</div>` : "";
+  return `<div class="callnote">${esc(m.effect)}</div>` + facts + lessons(m.sharedLessonsUsed, "shared lesson") + lessons(m.sharedLessonsLearnedFromThisCall, "new shared lesson from this call")
     + arow("Recalled from Meko before the call", `${m.recalledBeforeCall.length} facts`)
+    + (m.sharedLessonsUsed.length ? arow("Shared lessons from other renters' calls", String(m.sharedLessonsUsed.length)) : "")
     + (m.ignoredWithoutQuote ? arow("Ignored: no landlord quote", String(m.ignoredWithoutQuote)) : "")
     + arow("Saved to Meko after the call", `${m.saved.facts} facts`)
     + arow("Decision trace", `turn ${m.saved.turnId.slice(0, 8)}`)

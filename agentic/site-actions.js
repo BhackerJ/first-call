@@ -34,6 +34,13 @@ export function registerActions(actions) {
     execute: args => page.runPreviewCall(args.listingId),
   });
   actions.register({
+    name: "search_memory",
+    description: "Search the site's memory service (Meko) with one question. Returns what landlords told this renter on earlier calls, with quotes and memory ids, plus shared knowledge: lessons learned from other renters' calls and the calling rules. Changes nothing. Call it when the visitor asks what is remembered, what landlords usually require, why a rule exists, or anything a finished call may already answer. Works after the first remembered call.",
+    effect: "read",
+    inputSchema: object({ question: { type: "string", maxLength: 300, description: "One plain question." } }, ["question"]),
+    execute: args => page.searchMemory(args.question),
+  });
+  actions.register({
     name: "get_call_record",
     description: "Read one finished call word for word: every line, why the AI said it, whether each calling rule was kept, and what memory of earlier calls it used and saved. Changes nothing. Call it when the visitor asks how a call went, why the AI said something, or for exact wording.",
     effect: "read",
